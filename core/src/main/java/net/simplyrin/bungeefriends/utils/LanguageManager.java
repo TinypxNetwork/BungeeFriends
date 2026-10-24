@@ -1,7 +1,12 @@
 package net.simplyrin.bungeefriends.utils;
 
 import java.io.File;
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.file.Files;
+import java.nio.file.StandardCopyOption;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -65,19 +70,22 @@ public class LanguageManager {
 			}
 
 			Configuration config = Config.getConfig(this.getClass().getResourceAsStream(BUNDLED_LANGUAGE_PATH + "available.yml"));
+			try (InputStream guide = this.getClass().getResourceAsStream("/message-order.md")) {
+				if (guide != null) Files.copy(guide, new File(folder, "Message-Order-Guide.md").toPath(), StandardCopyOption.REPLACE_EXISTING);
+			} catch (IOException e) {
+				plugin.getLogger().warning("Could not write Message-Order-Guide.md: " + e.getMessage());
+			}
 			for (String lang : config.getStringList("Langs")) {
 				File file = new File(languageFolder, lang.toLowerCase() + ".yml");
 				if (!file.exists()) {
 					this.plugin.info("&7" + lang + " found! Copying...");
-					Configuration langConfig;
-					try {
-						langConfig = Config.getConfig(this.getClass().getResourceAsStream(BUNDLED_LANGUAGE_PATH + lang + ".yml"));
-					} catch (Exception e) {
-						return;
+					try (InputStream template = this.getClass().getResourceAsStream(BUNDLED_LANGUAGE_PATH + lang + ".yml")) {
+						if (template == null) throw new IOException("Missing bundled language " + lang);
+						Files.copy(template, file.toPath());
+					} catch (IOException e) {
+						plugin.getLogger().warning("Could not copy " + lang + ".yml: " + e.getMessage());
+						continue;
 					}
-
-					file = new File(languageFolder, lang.toLowerCase() + ".yml");
-					Config.saveConfig(langConfig, file);
 
 					this.plugin.info("&aCopied the " + lang + " language.");
 				}
@@ -159,6 +167,18 @@ public class LanguageManager {
 			Configuration bundled = "Chinese".equalsIgnoreCase(this.getLanguage()) ? latestChineseConfig : latestEnglishConfig;
 			String message = resolveMessage(configMap.get(this.getLanguage().toLowerCase()), bundled, latestEnglishConfig, configKey);
 			return message == null ? "" : message;
+		}
+
+		public List<String> getOrder(String name) {
+			Configuration selected = configMap.get(this.getLanguage().toLowerCase());
+			if (selected == null) {
+				File file = new File(this.getLanguagesFolder(), this.getLanguage().toLowerCase() + ".yml");
+				selected = file.exists() ? Config.getConfig(file, Charsets.UTF_8) : latestEnglishConfig;
+				configMap.put(this.getLanguage().toLowerCase(), selected);
+			}
+			Configuration bundled = "Chinese".equalsIgnoreCase(this.getLanguage()) ? latestChineseConfig : latestEnglishConfig;
+			return MessageOrder.resolve(selected, bundled, latestEnglishConfig, name,
+					warning -> plugin.getLogger().warning(getLanguage() + ": " + warning));
 		}
 
 		public String format(String configKey, Object... entries) {

@@ -2,6 +2,7 @@ package net.simplyrin.bungeefriends.commands;
 
 import java.io.File;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.UUID;
 
@@ -17,6 +18,7 @@ import net.simplyrin.bungeefriends.messages.MessageFrame;
 import net.simplyrin.bungeefriends.messages.Messages;
 import net.simplyrin.bungeefriends.tools.Config;
 import net.simplyrin.bungeefriends.tools.ThreadPool;
+import net.simplyrin.bungeefriends.utils.MessageOrder;
 import net.simplyrin.bungeefriends.utils.FriendManager.FriendUtils;
 import net.simplyrin.bungeefriends.utils.LanguageManager.LanguageUtils;
 
@@ -141,19 +143,15 @@ public class FriendConsoleCommand extends Command {
 					}
 				}
 
-				this.plugin.infoFrameConsole(MessageFrame.MessageId.CONSOLE_LANGUAGE);
-				this.plugin.info(langUtils.getString("Lang.Usage").replace("/friend", "/friendconsole"));
-				this.plugin.info(langUtils.getString("Lang.Available").replace("/friend", "/friendconsole") + " <" + available.substring(0, available.length() - 1) + ">");
-				this.plugin.infoFrameConsole(MessageFrame.MessageId.CONSOLE_LANGUAGE);
+				MessageOrder.sendConsole(this.plugin, langUtils, "Console-Language", MessageFrame.MessageId.CONSOLE_LANGUAGE,
+						Collections.singletonMap("Lang.Available", langUtils.getString("Lang.Available") + " <" + available.substring(0, available.length() - 1) + ">"),
+						line -> line.replace("/friend", "/friendconsole"));
 				return;
 			}
 		}
 
-		this.plugin.infoFrameConsole(MessageFrame.MessageId.CONSOLE_HELP);
-		this.plugin.info(langUtils.getString("Help.Lang").replace("/friend", "/friendconsole"));
-		this.plugin.info(langUtils.getString("Help.Prefix").replace("/friend", "/friendconsole"));
-		this.plugin.info(langUtils.getString("Help.Reload").replace("/friend", "/friendconsole"));
-		this.plugin.infoFrameConsole(MessageFrame.MessageId.CONSOLE_HELP);
+		MessageOrder.sendConsole(this.plugin, langUtils, "Console-Help", MessageFrame.MessageId.CONSOLE_HELP,
+				null, line -> line.replace("/friend", "/friendconsole"));
 		return;
 	}
 

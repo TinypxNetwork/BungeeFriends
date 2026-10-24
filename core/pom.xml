@@ -41,6 +41,11 @@
         <includes><include>LICENSE.md</include></includes>
         <filtering>false</filtering>
       </resource>
+      <resource>
+        <directory>${project.basedir}/../docs</directory>
+        <includes><include>message-order.md</include></includes>
+        <filtering>false</filtering>
+      </resource>
     </resources>
     <plugins>
       <plugin>

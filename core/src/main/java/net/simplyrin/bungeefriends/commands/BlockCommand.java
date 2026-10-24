@@ -1,8 +1,11 @@
 package net.simplyrin.bungeefriends.commands;
 
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.UUID;
 
 import net.md_5.bungee.api.CommandSender;
@@ -17,7 +20,8 @@ import net.simplyrin.bungeefriends.messages.Messages;
 import net.simplyrin.bungeefriends.tools.ThreadPool;
 import net.simplyrin.bungeefriends.utils.FriendManager.FriendUtils;
 import net.simplyrin.bungeefriends.utils.LanguageManager.LanguageUtils;
-import net.simplyrin.bungeefriends.utils.MessageBuilder;
+import net.simplyrin.bungeefriends.utils.MessageOrder;
+import net.simplyrin.bungeefriends.utils.MessageFormatter;
 import net.simplyrin.bungeefriends.utils.PaginationMessage;
 
 public class BlockCommand extends Command implements TabExecutor {
@@ -41,7 +45,8 @@ public class BlockCommand extends Command implements TabExecutor {
 		LanguageUtils language = plugin.getLanguageManager().getPlayer(player);
 		FriendUtils friends = plugin.getFriendManager().getPlayer(player);
 		if (args.length == 0 || "help".equalsIgnoreCase(args[0])) {
-			plugin.infoFramed(player, buildHelp(language), MessageFrame.MessageId.BLOCK_HELP);
+			MessageOrder.sendPlayer(plugin, player, language, "Block-Help", MessageFrame.MessageId.BLOCK_HELP,
+					Collections.emptyMap(), null, Collections.emptySet());
 			return;
 		}
 		String action = args[0].toLowerCase(Locale.ROOT);
@@ -57,18 +62,19 @@ public class BlockCommand extends Command implements TabExecutor {
 			}
 			int total = (blocked.size() + 7) / 8;
 			page = Math.max(1, Math.min(page, total));
-			plugin.infoFrame(player, MessageFrame.MessageId.BLOCK_LIST_PAGE);
-			for (net.md_5.bungee.api.chat.TextComponent line : MessageBuilder.splitLines(
-					PaginationMessage.build(language, language.getString("Block.List-Page"), "/block list ", page, total))) {
-				player.sendMessage(line);
-			}
+			List<String> entries = new ArrayList<>();
 			for (int index = (page - 1) * 8; index < Math.min(page * 8, blocked.size()); index++) {
 				FriendUtils target = plugin.getFriendManager().getPlayer(UUID.fromString(blocked.get(index)));
-				plugin.info(player, language.format("Block.List-Format",
+				entries.add(language.format("Block.List-Format",
 						"index", index + 1,
 						"targetDisplayName", target.getDisplayName()));
 			}
-			plugin.infoFrame(player, MessageFrame.MessageId.BLOCK_LIST_PAGE);
+			Map<String, MessageOrder.Block> blocks = new HashMap<>();
+			blocks.put("@pagination", MessageOrder.Block.components(Collections.singletonList(
+					PaginationMessage.build(language, language.getString("Block.List-Page"), "/block list ", page, total)), false));
+			blocks.put("@entries", MessageOrder.Block.text(entries, true));
+			MessageOrder.sendPlayer(plugin, player, language, "Block-List", MessageFrame.MessageId.BLOCK_LIST_PAGE,
+					MessageFormatter.values("currentPage", page, "maxPage", total, "size", blocked.size()), blocks, Collections.emptySet());
 			return;
 		}
 		if ("removeall".equals(action)) {
@@ -80,8 +86,9 @@ public class BlockCommand extends Command implements TabExecutor {
 			return;
 		}
 		if (!"add".equals(action) && !"remove".equals(action)) {
-			String unknownArgument = language.format("Block.Unknown-Argument", "argument", args[0]);
-			plugin.infoFramed(player, buildUnknownArgumentMessage(unknownArgument, buildHelp(language)), MessageFrame.MessageId.BLOCK_COMMAND);
+			MessageOrder.sendPlayer(plugin, player, language, "Block-Unknown", MessageFrame.MessageId.BLOCK_COMMAND,
+					Collections.singletonMap("argument", args[0]), Collections.singletonMap("@blockHelp",
+						MessageOrder.Block.text(buildHelpLines(language), true)), Collections.emptySet());
 			return;
 		}
 		if (args.length < 2) {
@@ -114,12 +121,13 @@ public class BlockCommand extends Command implements TabExecutor {
 	}
 
 	static String buildHelp(LanguageUtils language) {
-		StringBuilder help = new StringBuilder();
-		for (String key : new String[] {"Command", "Add", "Help", "List", "Remove", "Remove-All"}) {
-			if (help.length() > 0) help.append('\n');
-			help.append(language.getString("Block." + key));
-		}
-		return help.toString();
+		return String.join("\n", buildHelpLines(language));
+	}
+
+	private static List<String> buildHelpLines(LanguageUtils language) {
+		List<String> lines = new ArrayList<>();
+		for (String key : language.getOrder("Block-Help")) if (!key.startsWith("@")) lines.add(language.getString(key));
+		return lines;
 	}
 
 	static String buildUnknownArgumentMessage(String unknownArgument, String help) {

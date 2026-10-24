@@ -128,6 +128,7 @@ Lang:
   Update: "&aSelected language: &e%lang%&a!"
 
 Ignore:
+  List-Entry: "&e- %targetDisplayName%"
   Usage:
     Main: "&cInvalid usage! '/friend ignore <add|remove|list>'"
     Add: "&cInvalid usage! '/friend ignore add <player>'"
@@ -389,3 +390,105 @@ Help-Party-Setting:
   AllInvite: "&e/party setting allinvite &7- &bAllow all members to invite players"
   Mute: "&e/party setting mute &7- &bRestrict party chat to the leader"
   Private: "&e/party setting private &7- &bToggle private party mode"
+
+# Ordered composite outputs. Move or remove keys to change the output order.
+# @pagination: List.Page (friends) or Block.List-Page (block), plus Pagination.* buttons.
+# @entries: List.Online/Offline/Status.* (friends), Block.List-Format,
+#           Ignore.List-Entry, or Requests.Entry, depending on the list.
+# @actions: clickable request/invite buttons; labels and hover text are under
+#           Add.Accept/Deny/Ignore.* or Invite.Request.Click-here.*.
+# @blockHelp: lines from Message-Order.Block-Help.
+# @blank: inserts one empty line without the plugin prefix; repeat to add more.
+# Full key mapping: Message-Order-Guide.md in the plugin folder.
+Message-Order:
+  Friend-Help:
+    - Help.Command
+    - Help.Help
+    - Help.Lang
+    - Help.Add
+    - Help.Remove
+    - Help.RemoveAll
+    - Help.Accept
+    - Help.Deny
+    - Help.List
+    - Help.Requests
+    - Help.Note-Description
+    - Help.Nickname
+    - Help.Best
+    - Help.Notifications
+    - Help.Ignore
+    - Help.Toggle
+    - Help.Force-Add
+    - Help.Prefix
+    - Help.Reload
+  Party-Help:
+    - Help-Party.Command
+    - Help-Party.Help
+    - Help-Party.Chat
+    - Help-Party.Invite
+    - Help-Party.Leave
+    - Help-Party.List
+    - Help-Party.Remove
+    - Help-Party.Warp
+    - Help-Party.Accept
+    - Help-Party.Toggle
+    - Help-Party.Disband
+    - Help-Party.Promote
+    - Help-Party.Demote
+    - Help-Party.Transfer
+    - Help-Party.KickOffline
+    - Help-Party.Setting
+    - Help-Party.Hijack
+  Party-Setting-Help:
+    - Help-Party-Setting.Command
+    - Help-Party-Setting.AllInvite
+    - Help-Party-Setting.Mute
+    - Help-Party-Setting.Private
+  Console-Help:
+    - Help.Lang
+    - Help.Prefix
+    - Help.Reload
+  Block-Help:
+    - Block.Command
+    - Block.Add
+    - Block.Help
+    - Block.List
+    - Block.Remove
+    - Block.Remove-All
+  Friend-List:
+    - '@pagination'
+    - '@entries'
+  Friend-Legacy-List:
+    - '@pagination'
+    - '@entries'
+  Party-List:
+    - List.Party-Header
+    - List.Party-Leader
+    - List.Party-Moderators
+    - List.Party-Members
+  Block-List:
+    - '@pagination'
+    - '@entries'
+  Ignore-List:
+    - '@entries'
+  Friend-Requests:
+    - Requests.Empty
+    - '@entries'
+  Friend-Language:
+    - Lang.Usage
+    - Lang.Available
+  Console-Language:
+    - Lang.Usage
+    - Lang.Available
+  Reply-Usage:
+    - Reply-Command.Usage
+    - Reply-Command.Target
+  Block-Unknown:
+    - Block.Unknown-Argument
+    - '@blockHelp'
+  Friend-Request-Received:
+    - Add.Request.Received
+    - '@actions'
+  Party-Invite-Received:
+    - Invite.Request.Click-here.Receive
+    - '@actions'

@@ -2,6 +2,7 @@
 #Translator: @SimplyRin_
 #Language: English
 Language: Chinese
+
 #Please input the language of your country.
 #For example, in the case of Japanese, it is 日本語.
 #in the case of Chinese, it is 中文.
@@ -114,6 +115,7 @@ Lang:
   Available: "&b可用语言:"
   Update: "&a当前语言: &e%lang%"
 Ignore:
+  List-Entry: "&e- %targetDisplayName%"
   Usage:
     Main: "&c用法: /friend ignore <add | remove | list>"
     Add: "&c用法: /friend ignore add <玩家>"
@@ -353,3 +355,104 @@ Help-Party-Setting:
   AllInvite: "&e/p setting allinvite &7- &b切换允许所有成员邀请其他玩家"
   Mute: "&e/p mute &7- &b切换组队是否全员禁言"
   Private: "&e/p private &7- &b切换是否游玩私人游戏"
+
+# 调整或删除下方的消息键即可改变组合消息的输出顺序。
+# @pagination：好友列表使用 List.Page，屏蔽列表使用 Block.List-Page；按钮使用 Pagination.*。
+# @entries：根据列表类型使用 List.Online/Offline/Status.*、Block.List-Format、
+#           Ignore.List-Entry 或 Requests.Entry。
+# @actions：好友申请使用 Add.Accept/Deny/Ignore.*；队伍邀请使用 Invite.Request.Click-here.*。
+# @blockHelp：按照 Message-Order.Block-Help 的顺序显示帮助行。
+# @blank：插入一行不带插件前缀的空白行；可重复添加。
+# 完整对应关系见插件目录下的 Message-Order-Guide.md。
+Message-Order:
+  Friend-Help:
+    - Help.Command
+    - Help.Help
+    - Help.Lang
+    - Help.Add
+    - Help.Remove
+    - Help.RemoveAll
+    - Help.Accept
+    - Help.Deny
+    - Help.List
+    - Help.Requests
+    - Help.Note-Description
+    - Help.Nickname
+    - Help.Best
+    - Help.Notifications
+    - Help.Ignore
+    - Help.Toggle
+    - Help.Force-Add
+    - Help.Prefix
+    - Help.Reload
+  Party-Help:
+    - Help-Party.Command
+    - Help-Party.Help
+    - Help-Party.Chat
+    - Help-Party.Invite
+    - Help-Party.Leave
+    - Help-Party.List
+    - Help-Party.Remove
+    - Help-Party.Warp
+    - Help-Party.Accept
+    - Help-Party.Toggle
+    - Help-Party.Disband
+    - Help-Party.Promote
+    - Help-Party.Demote
+    - Help-Party.Transfer
+    - Help-Party.KickOffline
+    - Help-Party.Setting
+    - Help-Party.Hijack
+  Party-Setting-Help:
+    - Help-Party-Setting.Command
+    - Help-Party-Setting.AllInvite
+    - Help-Party-Setting.Mute
+    - Help-Party-Setting.Private
+  Console-Help:
+    - Help.Lang
+    - Help.Prefix
+    - Help.Reload
+  Block-Help:
+    - Block.Command
+    - Block.Add
+    - Block.Help
+    - Block.List
+    - Block.Remove
+    - Block.Remove-All
+  Friend-List:
+    - '@pagination'
+    - '@entries'
+  Friend-Legacy-List:
+    - '@pagination'
+    - '@entries'
+  Party-List:
+    - List.Party-Header
+    - List.Party-Leader
+    - List.Party-Moderators
+    - List.Party-Members
+  Block-List:
+    - '@pagination'
+    - '@entries'
+  Ignore-List:
+    - '@entries'
+  Friend-Requests:
+    - Requests.Empty
+    - '@entries'
+  Friend-Language:
+    - Lang.Usage
+    - Lang.Available
+  Console-Language:
+    - Lang.Usage
+    - Lang.Available
+  Reply-Usage:
+    - Reply-Command.Usage
+    - Reply-Command.Target
+  Block-Unknown:
+    - Block.Unknown-Argument
+    - '@blockHelp'
+  Friend-Request-Received:
+    - Add.Request.Received
+    - '@actions'
+  Party-Invite-Received:
+    - Invite.Request.Click-here.Receive
+    - '@actions'

@@ -1,6 +1,7 @@
 package net.simplyrin.bungeefriends.commands;
 
 import java.util.UUID;
+import java.util.Collections;
 
 import net.md_5.bungee.api.CommandSender;
 import net.md_5.bungee.api.connection.ProxiedPlayer;
@@ -12,6 +13,8 @@ import net.simplyrin.bungeefriends.tools.ThreadPool;
 import net.simplyrin.bungeefriends.utils.FriendManager.FriendUtils;
 import net.simplyrin.bungeefriends.utils.LanguageManager.LanguageUtils;
 import net.simplyrin.bungeefriends.utils.ReplyTargetUtils;
+import net.simplyrin.bungeefriends.utils.MessageFormatter;
+import net.simplyrin.bungeefriends.utils.MessageOrder;
 
 /**
  * Created by SimplyRin on 2018/09/14.
@@ -79,13 +82,9 @@ public class ReplyCommand extends Command {
 			return;
 		}
 
-		this.plugin.infoFrame(player, MessageFrame.MessageId.REPLY_USAGE);
-		this.plugin.info(player, langUtils.getString("Reply-Command.Usage"));
-		if (targetUniqueId != null) {
-			FriendUtils targetFriends = this.plugin.getFriendManager().getPlayer(targetUniqueId);
-			this.plugin.info(player, langUtils.format("Reply-Command.Target", "targetDisplayName", targetFriends.getDisplayName()));
-		}
-		this.plugin.infoFrame(player, MessageFrame.MessageId.REPLY_USAGE);
+		FriendUtils targetFriends = this.plugin.getFriendManager().getPlayer(targetUniqueId);
+		MessageOrder.sendPlayer(this.plugin, player, langUtils, "Reply-Usage", MessageFrame.MessageId.REPLY_USAGE,
+				MessageFormatter.values("targetDisplayName", targetFriends.getDisplayName()), null, Collections.emptySet());
 	}
 
 }

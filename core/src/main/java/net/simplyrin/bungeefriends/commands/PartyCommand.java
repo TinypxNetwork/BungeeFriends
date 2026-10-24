@@ -1,7 +1,11 @@
 package net.simplyrin.bungeefriends.commands;
 
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 
@@ -20,6 +24,8 @@ import net.simplyrin.bungeefriends.messages.Permissions;
 import net.simplyrin.bungeefriends.tools.ThreadPool;
 import net.simplyrin.bungeefriends.utils.LanguageManager.LanguageUtils;
 import net.simplyrin.bungeefriends.utils.MessageBuilder;
+import net.simplyrin.bungeefriends.utils.MessageFormatter;
+import net.simplyrin.bungeefriends.utils.MessageOrder;
 import net.simplyrin.bungeefriends.utils.PartyManager.PartyUtils;
 
 /**
@@ -162,14 +168,14 @@ public class PartyCommand extends Command implements TabExecutor {
 					target.append(member.getDisplayName()).append(member.getPlayer() != null ? " &a●" : " &c●");
 				}
 
-				this.plugin.infoFrame(player, MessageFrame.MessageId.PARTY_LIST);
-				this.plugin.info(player, langUtils.format("List.Party-Header", "size", String.valueOf(parties.size() + 1)));
-				this.plugin.info(player, langUtils.format("List.Party-Leader", "leader", partyLeader.getDisplayName() + (partyLeader.getPlayer() != null ? " &a●" : " &c●")));
-				if (moderatorText.length() > 0)
-					this.plugin.info(player, langUtils.format("List.Party-Moderators", "moderators", moderatorText.toString()));
-				if (members.length() > 0)
-					this.plugin.info(player, langUtils.format("List.Party-Members", "members", members.toString()));
-				this.plugin.infoFrame(player, MessageFrame.MessageId.PARTY_LIST);
+				Map<String, Object> values = MessageFormatter.values("size", parties.size() + 1,
+						"leader", partyLeader.getDisplayName() + (partyLeader.getPlayer() != null ? " &a●" : " &c●"),
+						"moderators", moderatorText.toString(), "members", members.toString());
+				Set<String> hidden = new HashSet<>();
+				if (moderatorText.length() == 0) hidden.add("List.Party-Moderators");
+				if (members.length() == 0) hidden.add("List.Party-Members");
+				MessageOrder.sendPlayer(this.plugin, player, langUtils, "Party-List", MessageFrame.MessageId.PARTY_LIST,
+						values, null, hidden);
 				return;
 			}
 
@@ -469,10 +475,8 @@ public class PartyCommand extends Command implements TabExecutor {
 
 			if (args[0].equalsIgnoreCase("setting")) {
 				if (args.length == 1 || args[1].equalsIgnoreCase("help")) {
-					this.plugin.infoFrame(player, MessageFrame.MessageId.PARTY_SETTING_HELP);
-					for (String key : new String[] {"Command", "AllInvite", "Mute", "Private"})
-						this.plugin.info(player, langUtils.getString("Help-Party-Setting." + key));
-					this.plugin.infoFrame(player, MessageFrame.MessageId.PARTY_SETTING_HELP);
+					MessageOrder.sendPlayer(this.plugin, player, langUtils, "Party-Setting-Help", MessageFrame.MessageId.PARTY_SETTING_HELP,
+							Collections.emptyMap(), null, Collections.emptySet());
 					return;
 				}
 				if (args.length != 2 || !(args[1].equalsIgnoreCase("allinvite")
@@ -674,28 +678,10 @@ public class PartyCommand extends Command implements TabExecutor {
 
 	private void printHelp(ProxiedPlayer player) {
 		LanguageUtils langUtils = this.plugin.getLanguageManager().getPlayer(player);
-
-		this.frame(player, MessageFrame.MessageId.PARTY_HELP);
-		this.plugin.info(player, langUtils.getString("Help-Party.Command"));
-		this.plugin.info(player, langUtils.getString("Help-Party.Help"));
-		this.plugin.info(player, langUtils.getString("Help-Party.Chat"));
-		this.plugin.info(player, langUtils.getString("Help-Party.Invite"));
-		this.plugin.info(player, langUtils.getString("Help-Party.Leave"));
-		this.plugin.info(player, langUtils.getString("Help-Party.List"));
-		this.plugin.info(player, langUtils.getString("Help-Party.Remove"));
-		this.plugin.info(player, langUtils.getString("Help-Party.Warp"));
-		this.plugin.info(player, langUtils.getString("Help-Party.Accept"));
-		this.plugin.info(player, langUtils.getString("Help-Party.Toggle"));
-		this.plugin.info(player, langUtils.getString("Help-Party.Disband"));
-		this.plugin.info(player, langUtils.getString("Help-Party.Promote"));
-		this.plugin.info(player, langUtils.getString("Help-Party.Demote"));
-		this.plugin.info(player, langUtils.getString("Help-Party.Transfer"));
-		this.plugin.info(player, langUtils.getString("Help-Party.KickOffline"));
-		this.plugin.info(player, langUtils.getString("Help-Party.Setting"));
-		if (player.hasPermission(Permissions.ADMIN) || player.hasPermission(Permissions.PARTY_HIJACK)) {
-			this.plugin.info(player, langUtils.getString("Help-Party.Hijack"));
-		}
-		this.frame(player, MessageFrame.MessageId.PARTY_HELP);
+		Set<String> hidden = player.hasPermission(Permissions.ADMIN) || player.hasPermission(Permissions.PARTY_HIJACK)
+				? Collections.emptySet() : Collections.singleton("Help-Party.Hijack");
+		MessageOrder.sendPlayer(this.plugin, player, langUtils, "Party-Help", MessageFrame.MessageId.PARTY_HELP,
+				MessageFrame.MessageId.PARTY_BROADCAST, Collections.emptyMap(), null, null, hidden);
 	}
 
 	private void invite(ProxiedPlayer player, PartyUtils myParties, String args) {
@@ -749,15 +735,16 @@ public class PartyCommand extends Command implements TabExecutor {
 					"targetDisplayName", targetParties.getDisplayName()), MessageFrame.MessageId.PARTY_INVITE_NOTICE);
 		}
 
-		String clickHere = targetLangUtils.getString("Invite.Request.Click-here.Here");
+		String clickHere = MessageOrder.withoutLeadingLineBreak(targetLangUtils.getString("Invite.Request.Click-here.Here"));
 		String leaderName = this.plugin.getString("Parties." + invitationParty.getUniqueId() + ".Name");
 		String clickToRun = targetLangUtils.format("Invite.Request.Click-here.Command", "name", leaderName);
-		TextComponent invite = MessageBuilder.get(targetLangUtils.format("Invite.Request.Click-here.Receive",
-				"displayName", invitationParty.getDisplayName()));
 		TextComponent click = MessageBuilder.get(clickHere, "/party accept " + leaderName, ChatColor.GOLD, clickToRun, false);
 		TextComponent accept = MessageBuilder.get(targetLangUtils.getString("Invite.Request.Click-here.Accept"),
 				"/party accept " + leaderName, ChatColor.YELLOW, clickToRun, false);
-		this.plugin.infoFramed(target, MessageBuilder.append(invite, click, accept), MessageFrame.MessageId.PARTY_INVITE_RECEIVED);
+		TextComponent actions = MessageBuilder.append(new TextComponent(), click, accept);
+		MessageOrder.sendPlayer(this.plugin, targetParties.getPlayer(), targetLangUtils, "Party-Invite-Received",
+				MessageFrame.MessageId.PARTY_INVITE_RECEIVED, MessageFormatter.values("displayName", invitationParty.getDisplayName()),
+				Collections.singletonMap("@actions", MessageOrder.Block.components(Collections.singletonList(actions), true)), Collections.emptySet());
 		try {
 			this.plugin.scheduleExpiry("party:" + invitationParty.getUniqueId() + ":" + targetParties.getUniqueId(), () -> {
 

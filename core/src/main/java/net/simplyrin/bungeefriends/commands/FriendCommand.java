@@ -7,6 +7,10 @@ import java.util.Comparator;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.List;
+import java.util.Map;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.Locale;
 import java.util.UUID;
 import java.util.concurrent.TimeUnit;
@@ -36,6 +40,8 @@ import net.simplyrin.bungeefriends.tools.ThreadPool;
 import net.simplyrin.bungeefriends.utils.FriendManager.FriendUtils;
 import net.simplyrin.bungeefriends.utils.LanguageManager.LanguageUtils;
 import net.simplyrin.bungeefriends.utils.MessageBuilder;
+import net.simplyrin.bungeefriends.utils.MessageFormatter;
+import net.simplyrin.bungeefriends.utils.MessageOrder;
 import net.simplyrin.bungeefriends.utils.PaginationMessage;
 
 /**
@@ -262,16 +268,17 @@ public class FriendCommand extends Command implements TabExecutor {
 
 			if (args[0].equalsIgnoreCase("requests")) {
 				List<UUID> requesters = this.plugin.getPendingFriendRequesters(player.getUniqueId());
-				this.plugin.infoFrame(player, MessageFrame.MessageId.FRIEND_REQUESTS_LIST);
-				if (requesters.isEmpty()) this.plugin.info(player, langUtils.getString("Requests.Empty"));
+				List<String> entries = new ArrayList<>();
 				for (UUID requester : requesters) {
 					FriendUtils friend = this.plugin.getFriendManager().getPlayer(requester);
 					String time = this.plugin.getFriendRequestCreatedAt(requester, player.getUniqueId());
-					this.plugin.info(player, langUtils.format("Requests.Entry",
+					entries.add(langUtils.format("Requests.Entry",
 							"name", friend.getDisplayNameFor(player.getUniqueId()),
 							"time", time == null || time.isEmpty() ? "?" : time));
 				}
-				this.plugin.infoFrame(player, MessageFrame.MessageId.FRIEND_REQUESTS_LIST);
+				MessageOrder.sendPlayer(this.plugin, player, langUtils, "Friend-Requests", MessageFrame.MessageId.FRIEND_REQUESTS_LIST,
+						MessageFormatter.values("size", requesters.size()), Collections.singletonMap("@entries", MessageOrder.Block.text(entries, true)),
+						requesters.isEmpty() ? Collections.emptySet() : Collections.singleton("Requests.Empty"));
 				return;
 			}
 
@@ -463,16 +470,12 @@ public class FriendCommand extends Command implements TabExecutor {
 				List<List<TextComponent>> divide = this.divide(all, 7);
 				page = Math.min(page, divide.size());
 
-				this.plugin.infoFrame(player, MessageFrame.MessageId.FRIEND_LIST_PAGE);
-				for (TextComponent line : MessageBuilder.splitLines(
-						PaginationMessage.build(langUtils, langUtils.getString("List.Page"), "/friend list ", page, divide.size()))) {
-					player.sendMessage(line);
-				}
-				for (TextComponent message : divide.get(page - 1)) {
-					for (TextComponent line : MessageBuilder.splitLines(message)) player.sendMessage(line);
-				}
-
-				this.plugin.infoFrame(player, MessageFrame.MessageId.FRIEND_LIST_PAGE);
+				Map<String, MessageOrder.Block> blocks = new HashMap<>();
+				blocks.put("@pagination", MessageOrder.Block.components(Collections.singletonList(
+						PaginationMessage.build(langUtils, langUtils.getString("List.Page"), "/friend list ", page, divide.size())), false));
+				blocks.put("@entries", MessageOrder.Block.components(divide.get(page - 1), false));
+				MessageOrder.sendPlayer(this.plugin, player, langUtils, "Friend-Legacy-List", MessageFrame.MessageId.FRIEND_LIST_PAGE,
+						MessageFormatter.values("currentPage", page, "maxPage", divide.size(), "size", all.size()), blocks, Collections.emptySet());
 				return;
 			}
 
@@ -482,10 +485,9 @@ public class FriendCommand extends Command implements TabExecutor {
 					this.plugin.infoFramed(player, langUtils.format("Lang.Update", "lang", langUtils.getLanguage()), MessageFrame.MessageId.FRIEND_LANG_UPDATED);
 					return;
 				}
-				this.plugin.infoFrame(player, MessageFrame.MessageId.FRIEND_LANG_HELP);
-				this.plugin.info(player, langUtils.getString("Lang.Usage"));
-				this.plugin.info(player, langUtils.getString("Lang.Available") + " <English, Chinese>");
-				this.plugin.infoFrame(player, MessageFrame.MessageId.FRIEND_LANG_HELP);
+				MessageOrder.sendPlayer(this.plugin, player, langUtils, "Friend-Language", MessageFrame.MessageId.FRIEND_LANG_HELP,
+						null, Collections.emptyMap(), Collections.singletonMap("Lang.Available",
+								langUtils.getString("Lang.Available") + " <English, Chinese>"), null, Collections.emptySet());
 				return;
 			}
 
@@ -551,12 +553,13 @@ public class FriendCommand extends Command implements TabExecutor {
 							this.plugin.infoFramed(player, langUtils.getString("Ignore.Empty"), MessageFrame.MessageId.IGNORE_LIST_EMPTY);
 							return;
 						}
-						this.plugin.infoFrame(player, MessageFrame.MessageId.IGNORE_LIST);
+						List<String> entries = new ArrayList<>();
 						for (String targetUniqueId : myFriends.getIgnoreList()) {
 							FriendUtils targetFriends = this.plugin.getFriendManager().getPlayer(UUID.fromString(targetUniqueId));
-							this.plugin.info(player, "&e- " + targetFriends.getDisplayName());
+							entries.add(langUtils.format("Ignore.List-Entry", "targetDisplayName", targetFriends.getDisplayName()));
 						}
-						this.plugin.infoFrame(player, MessageFrame.MessageId.IGNORE_LIST);
+						MessageOrder.sendPlayer(this.plugin, player, langUtils, "Ignore-List", MessageFrame.MessageId.IGNORE_LIST,
+								MessageFormatter.values("size", entries.size()), Collections.singletonMap("@entries", MessageOrder.Block.text(entries, true)), Collections.emptySet());
 						return;
 					}
 				}
@@ -700,31 +703,14 @@ public class FriendCommand extends Command implements TabExecutor {
 	}
 
 	public void printHelp(ProxiedPlayer player, LanguageUtils langUtils) {
-		this.plugin.infoFrame(player, MessageFrame.MessageId.FRIEND_HELP);
-		this.plugin.info(player, langUtils.getString("Help.Command"));
-		this.plugin.info(player, langUtils.getString("Help.Help"));
-		this.plugin.info(player, langUtils.getString("Help.Lang"));
-		this.plugin.info(player, langUtils.getString("Help.Add"));
-		this.plugin.info(player, langUtils.getString("Help.Remove"));
-		this.plugin.info(player, langUtils.getString("Help.RemoveAll"));
-		this.plugin.info(player, langUtils.getString("Help.Accept"));
-		this.plugin.info(player, langUtils.getString("Help.Deny"));
-		this.plugin.info(player, langUtils.getString("Help.List"));
-		this.plugin.info(player, langUtils.getString("Help.Requests"));
-		this.plugin.info(player, langUtils.getString("Help.Note-Description"));
-		this.plugin.info(player, langUtils.getString("Help.Nickname"));
-		this.plugin.info(player, langUtils.getString("Help.Best"));
-		this.plugin.info(player, langUtils.getString("Help.Notifications"));
-		this.plugin.info(player, langUtils.getString("Help.Ignore"));
-		this.plugin.info(player, langUtils.getString("Help.Toggle"));
-		if (player.hasPermission(Permissions.ADMIN)) {
-			this.plugin.info(player, langUtils.getString("Help.Force-Add"));
-			this.plugin.info(player, langUtils.getString("Help.Prefix"));
-			this.plugin.info(player, langUtils.getString("Help.Reload"));
-		} else if (player.hasPermission(Permissions.FORCE_ADD)) {
-			this.plugin.info(player, langUtils.getString("Help.Force-Add"));
+		Set<String> hidden = new HashSet<>();
+		if (!player.hasPermission(Permissions.ADMIN)) {
+			hidden.add("Help.Prefix");
+			hidden.add("Help.Reload");
+			if (!player.hasPermission(Permissions.FORCE_ADD)) hidden.add("Help.Force-Add");
 		}
-		this.plugin.infoFrame(player, MessageFrame.MessageId.FRIEND_HELP);
+		MessageOrder.sendPlayer(this.plugin, player, langUtils, "Friend-Help", MessageFrame.MessageId.FRIEND_HELP,
+				Collections.emptyMap(), null, hidden);
 	}
 
 	private void renderFriendList(ProxiedPlayer player, FriendUtils myFriends, LanguageUtils langUtils, String[] args) {
@@ -762,12 +748,12 @@ public class FriendCommand extends Command implements TabExecutor {
 		}
 		List<List<TextComponent>> divide = this.divide(all, 7);
 		page = Math.min(page, divide.size());
-		this.plugin.infoFrame(player, MessageFrame.MessageId.FRIEND_LIST_PAGE);
-		for (TextComponent line : MessageBuilder.splitLines(
-				PaginationMessage.build(langUtils, langUtils.getString("List.Page"), "/friend list ", page, divide.size()))) player.sendMessage(line);
-		for (TextComponent message : divide.get(page - 1))
-			for (TextComponent line : MessageBuilder.splitLines(message)) player.sendMessage(line);
-		this.plugin.infoFrame(player, MessageFrame.MessageId.FRIEND_LIST_PAGE);
+		Map<String, MessageOrder.Block> blocks = new HashMap<>();
+		blocks.put("@pagination", MessageOrder.Block.components(Collections.singletonList(
+				PaginationMessage.build(langUtils, langUtils.getString("List.Page"), "/friend list ", page, divide.size())), false));
+		blocks.put("@entries", MessageOrder.Block.components(divide.get(page - 1), false));
+		MessageOrder.sendPlayer(this.plugin, player, langUtils, "Friend-List", MessageFrame.MessageId.FRIEND_LIST_PAGE,
+				MessageFormatter.values("currentPage", page, "maxPage", divide.size(), "size", all.size()), blocks, Collections.emptySet());
 	}
 
 	private int priorityRank(FriendUtils friend) {
@@ -944,13 +930,14 @@ public class FriendCommand extends Command implements TabExecutor {
 
 		TextComponent grayHyphen = MessageBuilder.get("&r &8- &r", null, ChatColor.DARK_GRAY, null, false);
 
-		TextComponent accept = MessageBuilder.get(targetLangUtils.getString("Add.Accept.Prefix"), "/friend accept " + myFriends.getName(), ChatColor.GREEN, targetLangUtils.getString("Add.Accept.Message"), true);
+		TextComponent accept = MessageBuilder.get(MessageOrder.withoutLeadingLineBreak(targetLangUtils.getString("Add.Accept.Prefix")), "/friend accept " + myFriends.getName(), ChatColor.GREEN, targetLangUtils.getString("Add.Accept.Message"), true);
 		TextComponent deny = MessageBuilder.get(targetLangUtils.getString("Add.Deny.Prefix"), "/friend deny " + myFriends.getName(), ChatColor.GREEN, targetLangUtils.getString("Add.Deny.Message"), true);
 		TextComponent ignore = MessageBuilder.get(targetLangUtils.getString("Add.Ignore.Prefix"), "/friend ignore add " + myFriends.getName(), ChatColor.GREEN, targetLangUtils.getString("Add.Ignore.Message"), true);
 
-		TextComponent received = MessageBuilder.get(targetLangUtils.format("Add.Request.Received", "displayName", myFriends.getDisplayName()));
-		this.plugin.infoFramed(target, MessageBuilder.append(received, accept, grayHyphen, deny, grayHyphen, ignore),
-				MessageFrame.MessageId.FRIEND_REQUEST_RECEIVED);
+		TextComponent actions = MessageBuilder.append(new TextComponent(), accept, grayHyphen, deny, grayHyphen, ignore);
+		MessageOrder.sendPlayer(this.plugin, targetFriends.getPlayer(), targetLangUtils, "Friend-Request-Received",
+				MessageFrame.MessageId.FRIEND_REQUEST_RECEIVED, MessageFormatter.values("displayName", myFriends.getDisplayName()),
+				Collections.singletonMap("@actions", MessageOrder.Block.components(Collections.singletonList(actions), true)), Collections.emptySet());
 
 		try {
 			this.plugin.scheduleExpiry("friend:" + myFriends.getUniqueId() + ":" + targetFriends.getUniqueId(), new Runnable() {
