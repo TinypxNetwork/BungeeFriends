@@ -18,6 +18,7 @@ Messages:
   IGNORE_ADDED: false
   IGNORE_ALREADY_ADDED: false
   IGNORE_NOT_ADDED: false
+  IGNORE_REMOVED: false
   IGNORE_LIST_EMPTY: false
   IGNORE_REMOVE_USAGE: false
   IGNORE_LIST: false

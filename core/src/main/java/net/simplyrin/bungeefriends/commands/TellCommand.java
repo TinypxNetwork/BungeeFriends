@@ -68,7 +68,7 @@ public class TellCommand extends Command implements TabExecutor {
 		if (args.length > 0) {
 			if (this.plugin.getBoolean("Plugin.Enable-Status") && this.plugin.getStatusManager().getStatus(player.getUniqueId())
 					== net.simplyrin.bungeefriends.utils.StatusManager.Status.APPEAR_OFFLINE) {
-				this.plugin.info(player, langUtils.getString("Tell-Command.AppearOffline-CantSend"));
+				this.plugin.infoFramed(player, langUtils.getString("Tell-Command.AppearOffline-CantSend"), MessageFrame.MessageId.TELL_APPEAR_OFFLINE);
 				return;
 			}
 			UUID target = this.plugin.getPlayerManager().getPlayerUniqueId(args[0]);
@@ -112,7 +112,7 @@ public class TellCommand extends Command implements TabExecutor {
 			}
 		}
 
-		this.plugin.info(player, langUtils.getString("Tell-Command.Usage"));
+		this.plugin.infoFramed(player, langUtils.getString("Tell-Command.Usage"), MessageFrame.MessageId.TELL_USAGE);
 	}
 
 }

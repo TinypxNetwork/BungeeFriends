@@ -54,7 +54,7 @@ public class ReplyCommand extends Command {
 		if (args.length > 0) {
 			if (this.plugin.getBoolean("Plugin.Enable-Status") && this.plugin.getStatusManager().getStatus(player.getUniqueId())
 					== net.simplyrin.bungeefriends.utils.StatusManager.Status.APPEAR_OFFLINE) {
-				this.plugin.info(player, langUtils.getString("Tell-Command.AppearOffline-CantSend"));
+				this.plugin.infoFramed(player, langUtils.getString("Tell-Command.AppearOffline-CantSend"), MessageFrame.MessageId.TELL_APPEAR_OFFLINE);
 				return;
 			}
 			FriendUtils targetFriends = this.plugin.getFriendManager().getPlayer(targetUniqueId);
@@ -79,11 +79,13 @@ public class ReplyCommand extends Command {
 			return;
 		}
 
+		this.plugin.infoFrame(player, MessageFrame.MessageId.REPLY_USAGE);
 		this.plugin.info(player, langUtils.getString("Reply-Command.Usage"));
 		if (targetUniqueId != null) {
 			FriendUtils targetFriends = this.plugin.getFriendManager().getPlayer(targetUniqueId);
 			this.plugin.info(player, langUtils.format("Reply-Command.Target", "targetDisplayName", targetFriends.getDisplayName()));
 		}
+		this.plugin.infoFrame(player, MessageFrame.MessageId.REPLY_USAGE);
 	}
 
 }

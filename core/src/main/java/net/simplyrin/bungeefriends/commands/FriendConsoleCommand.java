@@ -65,7 +65,7 @@ public class FriendConsoleCommand extends Command {
 						}
 						int maxLength = this.plugin.getConfigManager().getConfig().getInt("Plugin.Friend.Max-Prefix-Length", 16);
 						if (prefix.trim().length() > maxLength) {
-							this.plugin.info(langUtils.format("Prefix.TooLong", "maxLength", maxLength));
+							this.plugin.infoFramedConsole(langUtils.format("Prefix.TooLong", "maxLength", maxLength), MessageFrame.MessageId.CONSOLE_PREFIX_TOO_LONG);
 							return;
 						}
 
@@ -75,8 +75,8 @@ public class FriendConsoleCommand extends Command {
 						String displayName = targetFriends.getDisplayName();
 						targetFriends.setPrefix(prefix);
 
-						this.plugin.info(langUtils.format("Prefix.To", "targetDisplayName", displayName,
-								"prefix", ChatColor.translateAlternateColorCodes('&', prefix.trim())));
+						this.plugin.infoFramedConsole(langUtils.format("Prefix.To", "targetDisplayName", displayName,
+								"prefix", ChatColor.translateAlternateColorCodes('&', prefix.trim())), MessageFrame.MessageId.CONSOLE_PREFIX_SET);
 						return;
 					}
 				}
@@ -88,25 +88,25 @@ public class FriendConsoleCommand extends Command {
 				if (args.length > 1) {
 					if (args[1].equalsIgnoreCase("all")) {
 						this.plugin.getConfigManager().reload();
-						this.plugin.info(langUtils.getString("Reload.Config"));
+						this.plugin.infoFramedConsole(langUtils.getString("Reload.Config"), MessageFrame.MessageId.CONSOLE_RELOAD_CONFIG);
 
 						this.plugin.reloadLanguageManager();
-						this.plugin.info(langUtils.getString("Reload.Lang"));
+						this.plugin.infoFramedConsole(langUtils.getString("Reload.Lang"), MessageFrame.MessageId.CONSOLE_RELOAD_LANG);
 						return;
 					}
 					if (args[1].equalsIgnoreCase("config")) {
 						this.plugin.getConfigManager().reload();
-						this.plugin.info(langUtils.getString("Reload.Config"));
+						this.plugin.infoFramedConsole(langUtils.getString("Reload.Config"), MessageFrame.MessageId.CONSOLE_RELOAD_CONFIG);
 						return;
 					}
 					if (args[1].equalsIgnoreCase("lang")) {
 						this.plugin.reloadLanguageManager();
-						this.plugin.info(langUtils.getString("Reload.Lang"));
+						this.plugin.infoFramedConsole(langUtils.getString("Reload.Lang"), MessageFrame.MessageId.CONSOLE_RELOAD_LANG);
 						return;
 					}
 				}
 
-				this.plugin.info(langUtils.getString("Reload.Usage"));
+				this.plugin.infoFramedConsole(langUtils.getString("Reload.Usage"), MessageFrame.MessageId.CONSOLE_RELOAD_USAGE);
 				return;
 			}
 

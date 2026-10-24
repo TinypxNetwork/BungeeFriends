@@ -70,9 +70,9 @@ public class ChatCommand extends Command {
 		if (args.length > 0) {
 			if (args[0].equalsIgnoreCase("all") || args[0].equalsIgnoreCase("a") || args[0].equalsIgnoreCase("default")) {
 				this.channels.remove(player.getUniqueId());
-				this.plugin.infoFrame(player, MessageFrame.MessageId.CHAT_COMMAND_MESSAGES);
+				this.plugin.infoFrame(player, MessageFrame.MessageId.CHAT_UPDATED, MessageFrame.MessageId.CHAT_COMMAND_MESSAGES);
 				this.plugin.info(player, langUtils.format("Chat.Update", "channel", langUtils.getString("Chat.Channels.All")));
-				this.plugin.infoFrame(player, MessageFrame.MessageId.CHAT_COMMAND_MESSAGES);
+				this.plugin.infoFrame(player, MessageFrame.MessageId.CHAT_UPDATED, MessageFrame.MessageId.CHAT_COMMAND_MESSAGES);
 				return;
 			}
 			if (args[0].equalsIgnoreCase("party") || args[0].equalsIgnoreCase("p")) {
@@ -82,9 +82,9 @@ public class ChatCommand extends Command {
 					return;
 				}
 				this.channels.put(player.getUniqueId(), Channel.PARTY);
-				this.plugin.infoFrame(player, MessageFrame.MessageId.CHAT_COMMAND_MESSAGES);
+				this.plugin.infoFrame(player, MessageFrame.MessageId.CHAT_UPDATED, MessageFrame.MessageId.CHAT_COMMAND_MESSAGES);
 				this.plugin.info(player, langUtils.format("Chat.Update", "channel", langUtils.getString("Chat.Channels.Party")));
-				this.plugin.infoFrame(player, MessageFrame.MessageId.CHAT_COMMAND_MESSAGES);
+				this.plugin.infoFrame(player, MessageFrame.MessageId.CHAT_UPDATED, MessageFrame.MessageId.CHAT_COMMAND_MESSAGES);
 				return;
 			}
 			if (args[0].equalsIgnoreCase("staff") || args[0].equalsIgnoreCase("s")) {
@@ -93,9 +93,9 @@ public class ChatCommand extends Command {
 					return;
 				}
 				this.channels.put(player.getUniqueId(), Channel.STAFF);
-				this.plugin.infoFrame(player, MessageFrame.MessageId.CHAT_COMMAND_MESSAGES);
+				this.plugin.infoFrame(player, MessageFrame.MessageId.CHAT_UPDATED, MessageFrame.MessageId.CHAT_COMMAND_MESSAGES);
 				this.plugin.info(player, langUtils.format("Chat.Update", "channel", langUtils.getString("Chat.Channels.Staff")));
-				this.plugin.infoFrame(player, MessageFrame.MessageId.CHAT_COMMAND_MESSAGES);
+				this.plugin.infoFrame(player, MessageFrame.MessageId.CHAT_UPDATED, MessageFrame.MessageId.CHAT_COMMAND_MESSAGES);
 				return;
 			}
 			if (args[0].equalsIgnoreCase("admin")) {
@@ -110,9 +110,9 @@ public class ChatCommand extends Command {
 			}
 		}
 
-		this.plugin.infoFrame(player, MessageFrame.MessageId.CHAT_COMMAND_MESSAGES);
+		this.plugin.infoFrame(player, MessageFrame.MessageId.CHAT_USAGE, MessageFrame.MessageId.CHAT_COMMAND_MESSAGES);
 		this.plugin.info(player, langUtils.getString("Chat.Usage"));
-		this.plugin.infoFrame(player, MessageFrame.MessageId.CHAT_COMMAND_MESSAGES);
+		this.plugin.infoFrame(player, MessageFrame.MessageId.CHAT_USAGE, MessageFrame.MessageId.CHAT_COMMAND_MESSAGES);
 	}
 
 }

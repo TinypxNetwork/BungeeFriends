@@ -104,7 +104,8 @@ public class BlockCommand extends Command implements TabExecutor {
 			else friends.removeIgnore(targetId);
 			plugin.infoFramed(player, language.format("Ignore." + ("add".equals(action) ? "Added" : "Removed"),
 					"targetDisplayName", target.getDisplayName()),
-					"add".equals(action) ? MessageFrame.MessageId.IGNORE_ADDED : MessageFrame.MessageId.IGNORE_NOT_ADDED);
+					"add".equals(action) ? MessageFrame.MessageId.IGNORE_ADDED : MessageFrame.MessageId.IGNORE_REMOVED,
+					"add".equals(action) ? null : MessageFrame.MessageId.IGNORE_NOT_ADDED);
 		} catch (AlreadyAddedException e) {
 			plugin.infoFramed(player, language.getString("Ignore.AlreadyAdded"), MessageFrame.MessageId.IGNORE_ALREADY_ADDED);
 		} catch (NotAddedException e) {

@@ -45,6 +45,15 @@ public class MessageFrameTest {
 	}
 
 	@Test
+	public void migratedMessageUsesNewOverrideBeforeLegacyAndCategory() {
+		assertEquals(false, MessageFrame.shouldFrame(false, true, null, Boolean.FALSE));
+		assertEquals(true, MessageFrame.shouldFrame(false, false, Boolean.TRUE, Boolean.FALSE));
+		assertEquals(false, MessageFrame.shouldFrame(false, true, Boolean.FALSE, Boolean.TRUE));
+		assertEquals(true, MessageFrame.shouldFrame(false, true, null, null));
+		assertEquals(false, MessageFrame.shouldFrame(true, true, Boolean.TRUE, Boolean.TRUE));
+	}
+
+	@Test
 	public void messageIdsBelongToExpectedCategories() {
 		assertEquals(MessageFrame.Category.PARTY_NOTIFICATIONS, MessageFrame.MessageId.PARTY_MUTE_DENIED.getCategory());
 		assertEquals(MessageFrame.Category.LISTS, MessageFrame.MessageId.FRIEND_LIST_EMPTY.getCategory());

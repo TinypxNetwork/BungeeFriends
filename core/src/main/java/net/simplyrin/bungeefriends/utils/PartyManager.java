@@ -113,10 +113,14 @@ public class PartyManager {
 		}
 
 		public void broadcast(String text) {
+			this.broadcast(text, MessageFrame.MessageId.PARTY_BROADCAST);
+		}
+
+		public void broadcast(String text, MessageFrame.MessageId messageId) {
 			for (String player : this.getParties()) {
-				plugin.infoFramed(UUID.fromString(player), text, MessageFrame.MessageId.PARTY_BROADCAST);
+				plugin.infoFramed(UUID.fromString(player), text, messageId, MessageFrame.MessageId.PARTY_BROADCAST);
 			}
-			plugin.infoFramed(uuid, text, MessageFrame.MessageId.PARTY_BROADCAST);
+			plugin.infoFramed(uuid, text, messageId, MessageFrame.MessageId.PARTY_BROADCAST);
 		}
 
 		public void partyChat(ProxiedPlayer player, String text) throws NotJoinedException {

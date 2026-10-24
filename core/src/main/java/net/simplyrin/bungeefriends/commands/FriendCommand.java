@@ -135,7 +135,7 @@ public class FriendCommand extends Command implements TabExecutor {
 					this.add(player, myFriends, langUtils, args[1]);
 					return;
 				}
-				this.plugin.info(player, langUtils.getString("Add.Usage"));
+				this.plugin.infoFramed(player, langUtils.getString("Add.Usage"), MessageFrame.MessageId.FRIEND_ADD_USAGE);
 				return;
 			}
 
@@ -168,7 +168,7 @@ public class FriendCommand extends Command implements TabExecutor {
 					}
 					return;
 				}
-				this.plugin.info(player, langUtils.getString("Remove.Usage"));
+				this.plugin.infoFramed(player, langUtils.getString("Remove.Usage"), MessageFrame.MessageId.FRIEND_REMOVE_USAGE);
 				return;
 			}
 
@@ -181,7 +181,7 @@ public class FriendCommand extends Command implements TabExecutor {
 							try {
 								myFriends.remove(target);
 							} catch (Exception e) {
-								this.plugin.info(player, langUtils.format("Remove.All.Failed", "uuid", target.toString()));
+								this.plugin.infoFramed(player, langUtils.format("Remove.All.Failed", "uuid", target.toString()), MessageFrame.MessageId.FRIEND_REMOVE_ALL_FAILED);
 							}
 						}
 
@@ -189,7 +189,7 @@ public class FriendCommand extends Command implements TabExecutor {
 						return;
 					}
 				}
-				this.plugin.info(player, langUtils.getString("Remove.All.Confirm"));
+				this.plugin.infoFramed(player, langUtils.getString("Remove.All.Confirm"), MessageFrame.MessageId.FRIEND_REMOVE_ALL_CONFIRM);
 				return;
 			}
 
@@ -219,7 +219,7 @@ public class FriendCommand extends Command implements TabExecutor {
 						myFriends.add(target);
 						targetFriends.removeRequest(player);
 					} catch (AlreadyAddedException | FailedAddingException | NotAddedException e) {
-						this.plugin.info(player, langUtils.getString("Exceptions.AlreadyFriend"));
+						this.plugin.infoFramed(player, langUtils.getString("Exceptions.AlreadyFriend"), MessageFrame.MessageId.FRIEND_ALREADY_ADDED);
 						return;
 					}
 
@@ -231,7 +231,7 @@ public class FriendCommand extends Command implements TabExecutor {
 
 					return;
 				}
-				this.plugin.info(player, langUtils.getString("Accept.Usage"));
+				this.plugin.infoFramed(player, langUtils.getString("Accept.Usage"), MessageFrame.MessageId.FRIEND_ACCEPT_USAGE);
 				return;
 			}
 
@@ -256,7 +256,7 @@ public class FriendCommand extends Command implements TabExecutor {
 							MessageFrame.MessageId.FRIEND_DENIED);
 					return;
 				}
-				this.plugin.info(player, langUtils.getString("Deny.Usage"));
+				this.plugin.infoFramed(player, langUtils.getString("Deny.Usage"), MessageFrame.MessageId.FRIEND_DENY_USAGE);
 				return;
 			}
 
@@ -277,45 +277,45 @@ public class FriendCommand extends Command implements TabExecutor {
 
 			if (args[0].equalsIgnoreCase("note")) {
 				if (args.length < 2) {
-					this.plugin.info(player, langUtils.getString("Note.Description.Usage"));
+					this.plugin.infoFramed(player, langUtils.getString("Note.Description.Usage"), MessageFrame.MessageId.FRIEND_NOTE_USAGE);
 					return;
 				}
 				if (args[1].equalsIgnoreCase("resetall")) {
 					if (args.length == 3 && args[2].equalsIgnoreCase("confirm")) {
 						this.plugin.clearAllFriendCustomPrefixes(player.getUniqueId());
-						this.plugin.info(player, langUtils.getString("Note.Description.Cleared"));
-					} else this.plugin.info(player, langUtils.getString("Note.Description.Confirm"));
+						this.plugin.infoFramed(player, langUtils.getString("Note.Description.Cleared"), MessageFrame.MessageId.FRIEND_NOTE_CLEARED);
+					} else this.plugin.infoFramed(player, langUtils.getString("Note.Description.Confirm"), MessageFrame.MessageId.FRIEND_NOTE_CONFIRM);
 					return;
 				}
 				UUID target = this.plugin.getPlayerManager().getPlayerUniqueId(args[1]);
 				if (target == null || !myFriends.isFriend(target)) {
-					this.plugin.info(player, langUtils.getString("Note.Description.MustBeFriends"));
+					this.plugin.infoFramed(player, langUtils.getString("Note.Description.MustBeFriends"), MessageFrame.MessageId.FRIEND_NOTE_MUST_BE_FRIENDS);
 					return;
 				}
 				if (args.length == 2) {
 					String note = this.plugin.getFriendCustomPrefix(player.getUniqueId(), target);
 					String normalizedNote = this.normalizeNote(note);
-					this.plugin.info(player, langUtils.format("Note.Description.Current",
-							"note", normalizedNote.isEmpty() ? "-" : normalizedNote));
+					this.plugin.infoFramed(player, langUtils.format("Note.Description.Current",
+							"note", normalizedNote.isEmpty() ? "-" : normalizedNote), MessageFrame.MessageId.FRIEND_NOTE_CURRENT);
 				} else if (args.length == 3 && args[2].equalsIgnoreCase("reset")) {
 					this.plugin.clearFriendCustomPrefix(player.getUniqueId(), target);
-					this.plugin.info(player, langUtils.getString("Note.Description.Cleared"));
+					this.plugin.infoFramed(player, langUtils.getString("Note.Description.Cleared"), MessageFrame.MessageId.FRIEND_NOTE_CLEARED);
 				} else {
 					String note = String.join(" ", Arrays.copyOfRange(args, 2, args.length));
 					int maxLength = this.plugin.getConfigManager().getConfig().getInt("Plugin.Friend.Max-Note-Length", 100);
 					if (note.length() > maxLength) {
-						this.plugin.info(player, langUtils.format("Note.Description.TooLong", "maxLength", maxLength));
+						this.plugin.infoFramed(player, langUtils.format("Note.Description.TooLong", "maxLength", maxLength), MessageFrame.MessageId.FRIEND_NOTE_TOO_LONG);
 						return;
 					}
 					this.plugin.setFriendCustomPrefix(player.getUniqueId(), target, note);
-					this.plugin.info(player, langUtils.getString("Note.Description.Updated"));
+					this.plugin.infoFramed(player, langUtils.getString("Note.Description.Updated"), MessageFrame.MessageId.FRIEND_NOTE_UPDATED);
 				}
 				return;
 			}
 
 			if (args[0].equalsIgnoreCase("nickname")) {
 				if (args.length < 2) {
-					this.plugin.info(player, langUtils.getString("Nickname.Usage"));
+					this.plugin.infoFramed(player, langUtils.getString("Nickname.Usage"), MessageFrame.MessageId.FRIEND_NICKNAME_USAGE);
 					return;
 				}
 				UUID target = this.plugin.getPlayerManager().getPlayerUniqueId(args[1]);
@@ -325,14 +325,14 @@ public class FriendCommand extends Command implements TabExecutor {
 				}
 				FriendUtils targetFriends = this.plugin.getFriendManager().getPlayer(target);
 				if (!myFriends.isFriend(target)) {
-					this.plugin.info(player, langUtils.getString("Nickname.MustBeFriends"));
+					this.plugin.infoFramed(player, langUtils.getString("Nickname.MustBeFriends"), MessageFrame.MessageId.FRIEND_NICKNAME_MUST_BE_FRIENDS);
 					return;
 				}
 				String nickname = args.length > 2 ? String.join(" ", Arrays.copyOfRange(args, 2, args.length)).trim() : "";
 				int maxLength = this.plugin.getConfigManager().getConfig().getInt("Plugin.Friend.Max-Nickname-Length", 16);
 				if (nickname.length() > maxLength || nickname.indexOf('\n') >= 0 || nickname.indexOf('\r') >= 0
 						|| nickname.chars().anyMatch(Character::isISOControl)) {
-					this.plugin.info(player, langUtils.format("Nickname.TooLong", "maxLength", maxLength));
+					this.plugin.infoFramed(player, langUtils.format("Nickname.TooLong", "maxLength", maxLength), MessageFrame.MessageId.FRIEND_NICKNAME_TOO_LONG);
 					return;
 				}
 				String original = targetFriends.getName();
@@ -349,7 +349,7 @@ public class FriendCommand extends Command implements TabExecutor {
 
 			if (args[0].equalsIgnoreCase("best")) {
 				if (args.length < 2) {
-					this.plugin.info(player, langUtils.getString("Best.Usage"));
+					this.plugin.infoFramed(player, langUtils.getString("Best.Usage"), MessageFrame.MessageId.FRIEND_BEST_USAGE);
 					return;
 				}
 				UUID target = this.plugin.getPlayerManager().getPlayerUniqueId(args[1]);
@@ -359,7 +359,7 @@ public class FriendCommand extends Command implements TabExecutor {
 				}
 				FriendUtils targetFriends = this.plugin.getFriendManager().getPlayer(target);
 				if (!myFriends.isFriend(target)) {
-					this.plugin.info(player, langUtils.getString("Best.MustBeFriends"));
+					this.plugin.infoFramed(player, langUtils.getString("Best.MustBeFriends"), MessageFrame.MessageId.FRIEND_BEST_MUST_BE_FRIENDS);
 					return;
 				}
 				boolean best = !this.plugin.isBestFriend(player.getUniqueId(), target);
@@ -479,11 +479,13 @@ public class FriendCommand extends Command implements TabExecutor {
 			if (args[0].equalsIgnoreCase("lang") || args[0].equalsIgnoreCase("language")) {
 				if (args.length > 1 && (args[1].equalsIgnoreCase("english") || args[1].equalsIgnoreCase("chinese"))) {
 					langUtils.setLanguage(args[1].toLowerCase(java.util.Locale.ROOT));
-					this.plugin.info(player, langUtils.format("Lang.Update", "lang", langUtils.getLanguage()));
+					this.plugin.infoFramed(player, langUtils.format("Lang.Update", "lang", langUtils.getLanguage()), MessageFrame.MessageId.FRIEND_LANG_UPDATED);
 					return;
 				}
+				this.plugin.infoFrame(player, MessageFrame.MessageId.FRIEND_LANG_HELP);
 				this.plugin.info(player, langUtils.getString("Lang.Usage"));
 				this.plugin.info(player, langUtils.getString("Lang.Available") + " <English, Chinese>");
+				this.plugin.infoFrame(player, MessageFrame.MessageId.FRIEND_LANG_HELP);
 				return;
 			}
 
@@ -501,17 +503,17 @@ public class FriendCommand extends Command implements TabExecutor {
 							try {
 								myFriends.addIgnore(target);
 							} catch (AlreadyAddedException e) {
-				this.plugin.infoFramed(player, langUtils.format("Ignore.AlreadyAdded", "targetDisplayName", targetFriends.getDisplayName()),
-						MessageFrame.MessageId.IGNORE_ALREADY_ADDED);
+								this.plugin.infoFramed(player, langUtils.format("Ignore.AlreadyAdded", "targetDisplayName", targetFriends.getDisplayName()),
+										MessageFrame.MessageId.IGNORE_ALREADY_ADDED);
 								return;
 							}
 
-			this.plugin.infoFramed(player, langUtils.format("Ignore.Added", "targetDisplayName", targetFriends.getDisplayName()),
-					MessageFrame.MessageId.IGNORE_ADDED);
+							this.plugin.infoFramed(player, langUtils.format("Ignore.Added", "targetDisplayName", targetFriends.getDisplayName()),
+									MessageFrame.MessageId.IGNORE_ADDED);
 							return;
 						}
 
-						this.plugin.info(player, langUtils.getString("Ignore.Usage.Add"));
+						this.plugin.infoFramed(player, langUtils.getString("Ignore.Usage.Add"), MessageFrame.MessageId.FRIEND_IGNORE_USAGE_ADD);
 						return;
 					}
 
@@ -527,13 +529,13 @@ public class FriendCommand extends Command implements TabExecutor {
 							try {
 								myFriends.removeIgnore(target);
 							} catch (NotAddedException e) {
-				this.plugin.infoFramed(player, langUtils.format("Ignore.NotAdded", "targetDisplayName", targetFriends.getDisplayName()),
-						MessageFrame.MessageId.IGNORE_NOT_ADDED);
+								this.plugin.infoFramed(player, langUtils.format("Ignore.NotAdded", "targetDisplayName", targetFriends.getDisplayName()),
+										MessageFrame.MessageId.IGNORE_NOT_ADDED);
 								return;
 							}
 
-			this.plugin.infoFramed(player, langUtils.format("Ignore.Removed", "targetDisplayName", targetFriends.getDisplayName()),
-					MessageFrame.MessageId.IGNORE_NOT_ADDED);
+							this.plugin.infoFramed(player, langUtils.format("Ignore.Removed", "targetDisplayName", targetFriends.getDisplayName()),
+									MessageFrame.MessageId.IGNORE_REMOVED, MessageFrame.MessageId.IGNORE_NOT_ADDED);
 							return;
 						}
 
@@ -558,13 +560,13 @@ public class FriendCommand extends Command implements TabExecutor {
 						return;
 					}
 				}
-				this.plugin.info(player, langUtils.getString("Ignore.Usage.Main"));
+				this.plugin.infoFramed(player, langUtils.getString("Ignore.Usage.Main"), MessageFrame.MessageId.FRIEND_IGNORE_USAGE_MAIN);
 				return;
 			}
 
 			if (args[0].equalsIgnoreCase("force-add")) {
 				if (!player.hasPermission(Permissions.ADMIN) && !player.hasPermission(Permissions.FORCE_ADD)) {
-					this.plugin.info(player, langUtils.getString(Messages.NO_PERMISSION));
+					this.plugin.infoFramed(player, langUtils.getString(Messages.NO_PERMISSION), MessageFrame.MessageId.NO_PERMISSION);
 					return;
 				}
 
@@ -596,44 +598,44 @@ public class FriendCommand extends Command implements TabExecutor {
 					return;
 				}
 
-				this.plugin.info(player, langUtils.getString("Force-Add.Usage"));
+				this.plugin.infoFramed(player, langUtils.getString("Force-Add.Usage"), MessageFrame.MessageId.FRIEND_FORCE_ADD_USAGE);
 				return;
 			}
 
 			if (args[0].equalsIgnoreCase("reload")) {
 				if (!player.hasPermission(Permissions.ADMIN)) {
-					this.plugin.info(player, langUtils.getString(Messages.NO_PERMISSION));
+					this.plugin.infoFramed(player, langUtils.getString(Messages.NO_PERMISSION), MessageFrame.MessageId.NO_PERMISSION);
 					return;
 				}
 
 				if (args.length > 1) {
 					if (args[1].equalsIgnoreCase("all")) {
 						this.plugin.getConfigManager().reload();
-						this.plugin.info(player, langUtils.getString("Reload.Config"));
+						this.plugin.infoFramed(player, langUtils.getString("Reload.Config"), MessageFrame.MessageId.FRIEND_RELOAD_CONFIG);
 
 						this.plugin.reloadLanguageManager();
-						this.plugin.info(player, langUtils.getString("Reload.Lang"));
+						this.plugin.infoFramed(player, langUtils.getString("Reload.Lang"), MessageFrame.MessageId.FRIEND_RELOAD_LANG);
 						return;
 					}
 					if (args[1].equalsIgnoreCase("config")) {
 						this.plugin.getConfigManager().reload();
-						this.plugin.info(player, langUtils.getString("Reload.Config"));
+						this.plugin.infoFramed(player, langUtils.getString("Reload.Config"), MessageFrame.MessageId.FRIEND_RELOAD_CONFIG);
 						return;
 					}
 					if (args[1].equalsIgnoreCase("lang")) {
 						this.plugin.reloadLanguageManager();
-						this.plugin.info(player, langUtils.getString("Reload.Lang"));
+						this.plugin.infoFramed(player, langUtils.getString("Reload.Lang"), MessageFrame.MessageId.FRIEND_RELOAD_LANG);
 						return;
 					}
 				}
 
-				this.plugin.info(player, langUtils.getString("Reload.Usage"));
+				this.plugin.infoFramed(player, langUtils.getString("Reload.Usage"), MessageFrame.MessageId.FRIEND_RELOAD_USAGE);
 				return;
 			}
 
 			if (args[0].equalsIgnoreCase("prefix")) {
 				if (!player.hasPermission(Permissions.ADMIN)) {
-					this.plugin.info(player, langUtils.getString(Messages.NO_PERMISSION));
+					this.plugin.infoFramed(player, langUtils.getString(Messages.NO_PERMISSION), MessageFrame.MessageId.NO_PERMISSION);
 					return;
 				}
 
@@ -653,7 +655,7 @@ public class FriendCommand extends Command implements TabExecutor {
 						}
 						int maxLength = this.plugin.getConfigManager().getConfig().getInt("Plugin.Friend.Max-Prefix-Length", 16);
 						if (prefix.trim().length() > maxLength) {
-							this.plugin.info(player, langUtils.format("Prefix.TooLong", "maxLength", maxLength));
+							this.plugin.infoFramed(player, langUtils.format("Prefix.TooLong", "maxLength", maxLength), MessageFrame.MessageId.FRIEND_PREFIX_TOO_LONG);
 							return;
 						}
 
@@ -674,14 +676,15 @@ public class FriendCommand extends Command implements TabExecutor {
 					return;
 				}
 
-				this.plugin.info(player, langUtils.getString("Prefix.Usage"));
+				this.plugin.infoFramed(player, langUtils.getString("Prefix.Usage"), MessageFrame.MessageId.FRIEND_PREFIX_USAGE);
 				return;
 			}
 
 			if (args[0].equalsIgnoreCase("toggle")) {
 				boolean bool = this.plugin.getBoolean("Player." + myFriends.getUniqueId().toString() + ".Toggle");
 				this.plugin.set("Player." + myFriends.getUniqueId().toString() + ".Toggle", !bool);
-				this.plugin.info(player, langUtils.getString("Toggle." + (bool ? "Disabled" : "Enabled")));
+				this.plugin.infoFramed(player, langUtils.getString("Toggle." + (bool ? "Disabled" : "Enabled")),
+					bool ? MessageFrame.MessageId.FRIEND_TOGGLE_DISABLED : MessageFrame.MessageId.FRIEND_TOGGLE_ENABLED);
 				return;
 			}
 
@@ -715,7 +718,6 @@ public class FriendCommand extends Command implements TabExecutor {
 		this.plugin.info(player, langUtils.getString("Help.Ignore"));
 		this.plugin.info(player, langUtils.getString("Help.Toggle"));
 		if (player.hasPermission(Permissions.ADMIN)) {
-			this.plugin.infoFrame(player, MessageFrame.MessageId.FRIEND_HELP);
 			this.plugin.info(player, langUtils.getString("Help.Force-Add"));
 			this.plugin.info(player, langUtils.getString("Help.Prefix"));
 			this.plugin.info(player, langUtils.getString("Help.Reload"));

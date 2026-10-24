@@ -54,7 +54,10 @@ public class StatusCommand extends Command implements TabExecutor {
 		}
 		plugin.getStatusManager().setStatus(player.getUniqueId(), status);
 		String displayName = plugin.getFriendManager().getPlayer(player).getDisplayName();
-		plugin.info(player, language.format("Status.ChatBar." + status.getKey(), "targetDisplayName", displayName));
+		MessageFrame.MessageId statusId = status == Status.ONLINE ? MessageFrame.MessageId.STATUS_ONLINE
+				: status == Status.AWAY ? MessageFrame.MessageId.STATUS_AWAY
+				: status == Status.BUSY ? MessageFrame.MessageId.STATUS_BUSY : MessageFrame.MessageId.STATUS_APPEAR_OFFLINE;
+		plugin.infoFramed(player, language.format("Status.ChatBar." + status.getKey(), "targetDisplayName", displayName), statusId);
 		sendActionBar(player, language, status, displayName);
 		cancel(player.getUniqueId());
 		if (status == Status.ONLINE) return;

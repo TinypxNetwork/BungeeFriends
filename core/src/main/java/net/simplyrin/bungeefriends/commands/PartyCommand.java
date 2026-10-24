@@ -38,6 +38,14 @@ public class PartyCommand extends Command implements TabExecutor {
 		this.plugin = plugin;
 	}
 
+	private void frame(ProxiedPlayer player, MessageFrame.MessageId id) {
+		this.plugin.infoFrame(player, id, MessageFrame.MessageId.PARTY_BROADCAST);
+	}
+
+	private void frame(UUID player, MessageFrame.MessageId id) {
+		this.plugin.infoFrame(player, id, MessageFrame.MessageId.PARTY_BROADCAST);
+	}
+
 	@Override
 	public Iterable<String> onTabComplete(CommandSender sender, String[] args) {
 		List<String> matches = new ArrayList<>();
@@ -173,19 +181,19 @@ public class PartyCommand extends Command implements TabExecutor {
 					}
 					try {
 						if (!myParties.isPartyOwner()) {
-							this.plugin.info(player, langUtils.getString("Disband.Must-Leader"));
+							this.plugin.infoFramed(player, langUtils.getString("Disband.Must-Leader"), MessageFrame.MessageId.PARTY_MUST_LEADER);
 							return;
 						}
 					} catch (NotJoinedException e) {
-						this.plugin.info(player, langUtils.formatException(e, "Exceptions.Not-Joined"));
+						this.plugin.infoFramed(player, langUtils.formatException(e, "Exceptions.Not-Joined"), MessageFrame.MessageId.NO_JOINED_PARTY);
 						return;
 					}
 
 					UUID target = this.plugin.getPlayerManager().getPlayerUniqueId(args[1]);
 					if (target == null) {
-						this.plugin.infoFrame(player, MessageFrame.MessageId.PARTY_BROADCAST);
+						this.frame(player, MessageFrame.MessageId.PLAYER_NOT_FOUND);
 						this.plugin.info(player, langUtils.format("Cant-Find", "name", args[1]));
-						this.plugin.infoFrame(player, MessageFrame.MessageId.PARTY_BROADCAST);
+						this.frame(player, MessageFrame.MessageId.PLAYER_NOT_FOUND);
 						return;
 					}
 					PartyUtils targetParties = this.plugin.getPartyManager().getPlayer(target);
@@ -193,61 +201,61 @@ public class PartyCommand extends Command implements TabExecutor {
 					try {
 						myParties.remove(target);
 					} catch (NotJoinedException e) {
-						this.plugin.infoFrame(player, MessageFrame.MessageId.PARTY_BROADCAST);
+						this.frame(player, MessageFrame.MessageId.PARTY_MEMBER_NOT_FOUND);
 						this.plugin.info(player, langUtils.formatException(e, "Exceptions.Isnt-In-Your-Party", "targetDisplayName", targetParties.getDisplayName()));
-						this.plugin.infoFrame(player, MessageFrame.MessageId.PARTY_BROADCAST);
+						this.frame(player, MessageFrame.MessageId.PARTY_MEMBER_NOT_FOUND);
 						return;
 					}
 
-					this.plugin.infoFrame(player, MessageFrame.MessageId.PARTY_BROADCAST);
+					this.frame(player, MessageFrame.MessageId.PARTY_MEMBER_REMOVED);
 					this.plugin.info(player, langUtils.format("Remove-Party.Member-Removed", "targetDisplayName", targetParties.getDisplayName()));
-					this.plugin.infoFrame(player, MessageFrame.MessageId.PARTY_BROADCAST);
+					this.frame(player, MessageFrame.MessageId.PARTY_MEMBER_REMOVED);
 
 					if (myParties.getParties().size() > 0) {
 						for (String partyPlayerUniqueId : myParties.getParties()) {
 							ProxiedPlayer partyPlayer = this.plugin.getProxy().getPlayer(partyPlayerUniqueId);
 							LanguageUtils targetLangUtils = this.plugin.getLanguageManager().getPlayer(partyPlayerUniqueId);
 
-							this.plugin.infoFrame(partyPlayer, MessageFrame.MessageId.PARTY_BROADCAST);
+							this.frame(partyPlayer, MessageFrame.MessageId.PARTY_MEMBER_REMOVED);
 							this.plugin.info(partyPlayer, targetLangUtils.format("Remove-Party.Member-Removed", "targetDisplayName", targetParties.getDisplayName()));
-							this.plugin.infoFrame(partyPlayer, MessageFrame.MessageId.PARTY_BROADCAST);
+							this.frame(partyPlayer, MessageFrame.MessageId.PARTY_MEMBER_REMOVED);
 						}
 					}
 
 					LanguageUtils targetLangUtils = this.plugin.getLanguageManager().getPlayer(target);
 
-					this.plugin.infoFrame(target, MessageFrame.MessageId.PARTY_BROADCAST);
+					this.frame(target, MessageFrame.MessageId.PARTY_REMOVE_ME);
 					this.plugin.info(target, targetLangUtils.format("Remove-Party.Me-Removed", "displayName", myParties.getDisplayName()));
-					this.plugin.infoFrame(target, MessageFrame.MessageId.PARTY_BROADCAST);
+					this.frame(target, MessageFrame.MessageId.PARTY_REMOVE_ME);
 					return;
 				}
-				this.plugin.infoFrame(player, MessageFrame.MessageId.PARTY_BROADCAST);
+				this.frame(player, MessageFrame.MessageId.PARTY_REMOVE_USAGE);
 				this.plugin.info(player, langUtils.getString("Remove-Party.Usage"));
-				this.plugin.infoFrame(player, MessageFrame.MessageId.PARTY_BROADCAST);
+				this.frame(player, MessageFrame.MessageId.PARTY_REMOVE_USAGE);
 				return;
 			}
 
 			if (args[0].equalsIgnoreCase("promote")) {
 				try {
 					if (!myParties.isPartyOwner()) {
-						this.plugin.infoFrame(player, MessageFrame.MessageId.PARTY_BROADCAST);
+						this.frame(player, MessageFrame.MessageId.PARTY_MUST_LEADER);
 						this.plugin.info(player, langUtils.getString("Disband.Must-Leader"));
-						this.plugin.infoFrame(player, MessageFrame.MessageId.PARTY_BROADCAST);
+						this.frame(player, MessageFrame.MessageId.PARTY_MUST_LEADER);
 						return;
 					}
 				} catch (NotJoinedException e) {
-					this.plugin.infoFrame(player, MessageFrame.MessageId.PARTY_BROADCAST);
+					this.frame(player, MessageFrame.MessageId.NO_JOINED_PARTY);
 					this.plugin.info(player, langUtils.formatException(e, "Exceptions.Not-Joined"));
-					this.plugin.infoFrame(player, MessageFrame.MessageId.PARTY_BROADCAST);
+					this.frame(player, MessageFrame.MessageId.NO_JOINED_PARTY);
 					return;
 				}
 
 				if (args.length > 1) {
 					UUID target = this.plugin.getPlayerManager().getPlayerUniqueId(args[1]);
 					if (target == null) {
-						this.plugin.infoFrame(player, MessageFrame.MessageId.PARTY_BROADCAST);
+						this.frame(player, MessageFrame.MessageId.PLAYER_NOT_FOUND);
 						this.plugin.info(player, langUtils.format("Cant-Find", "name", args[1]));
-						this.plugin.infoFrame(player, MessageFrame.MessageId.PARTY_BROADCAST);
+						this.frame(player, MessageFrame.MessageId.PLAYER_NOT_FOUND);
 						return;
 					}
 					PartyUtils newPartyLeader = this.plugin.getPartyManager().getPlayer(target);
@@ -256,9 +264,9 @@ public class PartyCommand extends Command implements TabExecutor {
 					try {
 						myParties.promote(uniqueId);
 					} catch (NotJoinedException e) {
-						this.plugin.infoFrame(player, MessageFrame.MessageId.PARTY_BROADCAST);
+						this.frame(player, MessageFrame.MessageId.PARTY_MEMBER_NOT_FOUND);
 						this.plugin.info(player, langUtils.formatException(e, "Exceptions.Isnt-In-Your-Party", "targetDisplayName", newPartyLeader.getDisplayName()));
-						this.plugin.infoFrame(player, MessageFrame.MessageId.PARTY_BROADCAST);
+						this.frame(player, MessageFrame.MessageId.PARTY_MEMBER_NOT_FOUND);
 						return;
 					}
 
@@ -266,65 +274,67 @@ public class PartyCommand extends Command implements TabExecutor {
 						PartyUtils targetPlayer = this.plugin.getPartyManager().getPlayer(partyPlayerUniqueId);
 						LanguageUtils targetLangUtils = this.plugin.getLanguageManager().getPlayer(partyPlayerUniqueId);
 
-						this.plugin.infoFrame(targetPlayer.getPlayer(), MessageFrame.MessageId.PARTY_BROADCAST);
+						this.frame(targetPlayer.getPlayer(), MessageFrame.MessageId.PARTY_PROMOTED);
 						this.plugin.info(targetPlayer.getPlayer(), targetLangUtils.format("Promote.Promoted", "displayName", myParties.getDisplayName(), "targetDisplayName", newPartyLeader.getDisplayName()));
-						this.plugin.infoFrame(targetPlayer.getPlayer(), MessageFrame.MessageId.PARTY_BROADCAST);
+						this.frame(targetPlayer.getPlayer(), MessageFrame.MessageId.PARTY_PROMOTED);
 					}
-					this.plugin.info(player, langUtils.format("Promote.Promoted", "displayName", myParties.getDisplayName(), "targetDisplayName", newPartyLeader.getDisplayName()));
+					this.plugin.infoFramed(player, langUtils.format("Promote.Promoted", "displayName", myParties.getDisplayName(), "targetDisplayName", newPartyLeader.getDisplayName()), MessageFrame.MessageId.PARTY_PROMOTED);
 
 					return;
 				}
 
-				this.plugin.infoFrame(player, MessageFrame.MessageId.PARTY_BROADCAST);
+				this.frame(player, MessageFrame.MessageId.PARTY_PROMOTE_USAGE);
 				this.plugin.info(player, langUtils.getString("Promote.Usage"));
-				this.plugin.infoFrame(player, MessageFrame.MessageId.PARTY_BROADCAST);
+				this.frame(player, MessageFrame.MessageId.PARTY_PROMOTE_USAGE);
 				return;
 			}
 
 			if (args[0].equalsIgnoreCase("demote") || args[0].equalsIgnoreCase("transfer")) {
 				boolean transfer = args[0].equalsIgnoreCase("transfer");
 				if (args.length <= 1) {
-					this.plugin.info(player, langUtils.getString(transfer ? "Transfer.Usage" : "Demote.Usage"));
+					this.plugin.infoFramed(player, langUtils.getString(transfer ? "Transfer.Usage" : "Demote.Usage"),
+							transfer ? MessageFrame.MessageId.PARTY_TRANSFER_USAGE : MessageFrame.MessageId.PARTY_DEMOTE_USAGE);
 					return;
 				}
 				try {
-					if (!myParties.isPartyOwner()) { this.plugin.info(player, langUtils.getString("Disband.Must-Leader")); return; }
-				} catch (NotJoinedException e) { this.plugin.info(player, langUtils.formatException(e, "Exceptions.Not-Joined")); return; }
+				if (!myParties.isPartyOwner()) { this.plugin.infoFramed(player, langUtils.getString("Disband.Must-Leader"), MessageFrame.MessageId.PARTY_MUST_LEADER); return; }
+			} catch (NotJoinedException e) { this.plugin.infoFramed(player, langUtils.formatException(e, "Exceptions.Not-Joined"), MessageFrame.MessageId.NO_JOINED_PARTY); return; }
 				UUID target = this.plugin.getPlayerManager().getPlayerUniqueId(args[1]);
-				if (target == null) { this.plugin.info(player, langUtils.format("Cant-Find", "name", args[1])); return; }
+			if (target == null) { this.plugin.infoFramed(player, langUtils.format("Cant-Find", "name", args[1]), MessageFrame.MessageId.PLAYER_NOT_FOUND); return; }
 				PartyUtils targetParty = this.plugin.getPartyManager().getPlayer(target);
 				try {
 					if (transfer) myParties.transferLeadership(target);
 					else myParties.demote(target);
 				} catch (NotJoinedException e) {
-					this.plugin.info(player, langUtils.formatException(e, "Exceptions.Isnt-In-Your-Party", "targetDisplayName", targetParty.getDisplayName()));
+				this.plugin.infoFramed(player, langUtils.formatException(e, "Exceptions.Isnt-In-Your-Party", "targetDisplayName", targetParty.getDisplayName()), MessageFrame.MessageId.PARTY_MEMBER_NOT_FOUND);
 					return;
 				}
 				String messageKey = transfer ? "Transfer.Transferred" : "Demote.Demoted";
+			MessageFrame.MessageId messageId = transfer ? MessageFrame.MessageId.PARTY_TRANSFERRED : MessageFrame.MessageId.PARTY_DEMOTED;
 				for (String id : myParties.getParties()) {
 					LanguageUtils targetLanguage = this.plugin.getLanguageManager().getPlayer(id);
-					this.plugin.info(UUID.fromString(id), targetLanguage.format(messageKey, "displayName", myParties.getDisplayName(), "targetDisplayName", targetParty.getDisplayName()));
+				this.plugin.infoFramed(UUID.fromString(id), targetLanguage.format(messageKey, "displayName", myParties.getDisplayName(), "targetDisplayName", targetParty.getDisplayName()), messageId);
 				}
 				if (transfer) {
-					this.plugin.info(target, this.plugin.getLanguageManager().getPlayer(target).format(messageKey,
-							"displayName", myParties.getDisplayName(), "targetDisplayName", targetParty.getDisplayName()));
+				this.plugin.infoFramed(target, this.plugin.getLanguageManager().getPlayer(target).format(messageKey,
+						"displayName", myParties.getDisplayName(), "targetDisplayName", targetParty.getDisplayName()), messageId);
 				}
-				this.plugin.info(player, langUtils.format(messageKey, "displayName", myParties.getDisplayName(), "targetDisplayName", targetParty.getDisplayName()));
+			this.plugin.infoFramed(player, langUtils.format(messageKey, "displayName", myParties.getDisplayName(), "targetDisplayName", targetParty.getDisplayName()), messageId);
 				return;
 			}
 
 			if (args[0].equalsIgnoreCase("hijack")) {
 				if (!player.hasPermission(Permissions.ADMIN) && !player.hasPermission(Permissions.PARTY_HIJACK)) {
-					this.plugin.info(player, langUtils.getString(Messages.NO_PERMISSION));
+					this.plugin.infoFramed(player, langUtils.getString(Messages.NO_PERMISSION), MessageFrame.MessageId.NO_PERMISSION);
 					return;
 				}
 
 				if (args.length > 1) {
 					UUID target = this.plugin.getPlayerManager().getPlayerUniqueId(args[1]);
 					if (target == null) {
-						this.plugin.infoFrame(player, MessageFrame.MessageId.PARTY_BROADCAST);
-					this.plugin.info(player, langUtils.format("Cant-Find", "name", args[1]));
-						this.plugin.infoFrame(player, MessageFrame.MessageId.PARTY_BROADCAST);
+						this.frame(player, MessageFrame.MessageId.PLAYER_NOT_FOUND);
+						this.plugin.info(player, langUtils.format("Cant-Find", "name", args[1]));
+						this.frame(player, MessageFrame.MessageId.PLAYER_NOT_FOUND);
 						return;
 					}
 
@@ -337,16 +347,16 @@ public class PartyCommand extends Command implements TabExecutor {
 					}
 
 					if (targetParty.getParties().size() == 0) {
-						this.plugin.infoFrame(player, MessageFrame.MessageId.PARTY_BROADCAST);
+						this.frame(player, MessageFrame.MessageId.PARTY_HIJACK_NOT_JOINED);
 						this.plugin.info(player, langUtils.getString("Hijack.PlayerNotJoined"));
-						this.plugin.infoFrame(player, MessageFrame.MessageId.PARTY_BROADCAST);
+						this.frame(player, MessageFrame.MessageId.PARTY_HIJACK_NOT_JOINED);
 						return;
 					}
 
 					try {
 						targetParty.hijack(player);
 					} catch (IllegalStateException e) {
-						this.plugin.info(player, langUtils.getString("Hijack.Failed"));
+					this.plugin.infoFramed(player, langUtils.getString("Hijack.Failed"), MessageFrame.MessageId.PARTY_HIJACK_FAILED);
 						return;
 					}
 
@@ -354,60 +364,60 @@ public class PartyCommand extends Command implements TabExecutor {
 						PartyUtils targetPlayer = this.plugin.getPartyManager().getPlayer(partyPlayerUniqueId);
 						LanguageUtils targetLangUtils = this.plugin.getLanguageManager().getPlayer(partyPlayerUniqueId);
 
-						this.plugin.infoFrame(targetPlayer.getPlayer(), MessageFrame.MessageId.PARTY_BROADCAST);
+						this.frame(targetPlayer.getPlayer(), MessageFrame.MessageId.PARTY_HIJACK_OTHER);
 						this.plugin.info(targetPlayer.getPlayer(), targetLangUtils.format("Hijack.Other", "displayName", myParties.getDisplayName()));
-						this.plugin.infoFrame(targetPlayer.getPlayer(), MessageFrame.MessageId.PARTY_BROADCAST);
+						this.frame(targetPlayer.getPlayer(), MessageFrame.MessageId.PARTY_HIJACK_OTHER);
 					}
 
-					this.plugin.infoFrame(myParties.getPlayer(), MessageFrame.MessageId.PARTY_BROADCAST);
+					this.frame(myParties.getPlayer(), MessageFrame.MessageId.PARTY_HIJACK_YOU);
 					this.plugin.info(myParties.getPlayer(), langUtils.getString("Hijack.You"));
-					this.plugin.infoFrame(myParties.getPlayer(), MessageFrame.MessageId.PARTY_BROADCAST);
+					this.frame(myParties.getPlayer(), MessageFrame.MessageId.PARTY_HIJACK_YOU);
 
 					return;
 				}
 
-				this.plugin.infoFrame(player, MessageFrame.MessageId.PARTY_BROADCAST);
+				this.frame(player, MessageFrame.MessageId.PARTY_HIJACK_USAGE);
 				this.plugin.info(player, langUtils.getString("Hijack.Usage"));
-				this.plugin.infoFrame(player, MessageFrame.MessageId.PARTY_BROADCAST);
+				this.frame(player, MessageFrame.MessageId.PARTY_HIJACK_USAGE);
 				return;
 			}
 
 			if (args[0].equalsIgnoreCase("warp")) {
 				if (!this.plugin.getBoolean("Plugin.Enable-Party-Warp")) {
-					this.plugin.info(player, langUtils.getString("Warp.Disabled"));
+					this.plugin.infoFramed(player, langUtils.getString("Warp.Disabled"), MessageFrame.MessageId.PARTY_WARP_DISABLED);
 					return;
 				}
 				try {
 					if (!myParties.isPartyOwner()) {
-						this.plugin.infoFrame(player, MessageFrame.MessageId.PARTY_BROADCAST);
+						this.frame(player, MessageFrame.MessageId.PARTY_MUST_LEADER);
 						this.plugin.info(player, langUtils.getString("Disband.Must-Leader"));
-						this.plugin.infoFrame(player, MessageFrame.MessageId.PARTY_BROADCAST);
+						this.frame(player, MessageFrame.MessageId.PARTY_MUST_LEADER);
 						return;
 					}
 				} catch (NotJoinedException e) {
-					this.plugin.infoFrame(player, MessageFrame.MessageId.PARTY_BROADCAST);
+					this.frame(player, MessageFrame.MessageId.NO_JOINED_PARTY);
 					this.plugin.info(player, langUtils.getString("No-Joined-The-Party"));
-					this.plugin.infoFrame(player, MessageFrame.MessageId.PARTY_BROADCAST);
+					this.frame(player, MessageFrame.MessageId.NO_JOINED_PARTY);
 					return;
 				}
 				if (player.getServer() == null || player.getServer().getInfo() == null) {
-					this.plugin.info(player, langUtils.getString("Warp.No-Server"));
+					this.plugin.infoFramed(player, langUtils.getString("Warp.No-Server"), MessageFrame.MessageId.PARTY_WARP_NO_SERVER);
 					return;
 				}
 				String destination = player.getServer().getInfo().getName();
 				if (destination == null || destination.isEmpty()) {
-					this.plugin.info(player, langUtils.getString("Warp.No-Server"));
+					this.plugin.infoFramed(player, langUtils.getString("Warp.No-Server"), MessageFrame.MessageId.PARTY_WARP_NO_SERVER);
 					return;
 				}
 				if (this.plugin.isPartyWarpBlocked(destination)) {
-					this.plugin.info(player, langUtils.getString("Warp.Blocked"));
+					this.plugin.infoFramed(player, langUtils.getString("Warp.Blocked"), MessageFrame.MessageId.PARTY_WARP_BLOCKED);
 					return;
 				}
 				if (!this.plugin.getPartyWarpManager().confirmOrPrompt(player, myParties, langUtils)) return;
 
-				this.plugin.infoFrame(player, MessageFrame.MessageId.PARTY_BROADCAST);
+				this.frame(player, MessageFrame.MessageId.WARP_SUMMON);
 				this.plugin.info(player, langUtils.format("Warp.Summon", "displayName", myParties.getDisplayName()));
-				this.plugin.infoFrame(player, MessageFrame.MessageId.PARTY_BROADCAST);
+				this.frame(player, MessageFrame.MessageId.WARP_SUMMON);
 
 				this.plugin.getPartyWarpManager().startWarp(player, myParties, true);
 				return;
@@ -417,55 +427,57 @@ public class PartyCommand extends Command implements TabExecutor {
 				if (args.length > 1) {
 					UUID target = this.plugin.getPlayerManager().getPlayerUniqueId(args[1]);
 					if (target == null) {
-						this.plugin.infoFrame(player, MessageFrame.MessageId.PARTY_BROADCAST);
+						this.frame(player, MessageFrame.MessageId.PLAYER_NOT_FOUND);
 						this.plugin.info(player, langUtils.format("Cant-Find", "name", args[1]));
-						this.plugin.infoFrame(player, MessageFrame.MessageId.PARTY_BROADCAST);
+						this.frame(player, MessageFrame.MessageId.PLAYER_NOT_FOUND);
 						return;
 					}
 					PartyUtils targetParties = this.plugin.getPartyManager().getPlayer(target);
 					try {
 						targetParties.acceptRequest(player.getUniqueId());
 					} catch (Exception e) {
-						this.plugin.info(player, langUtils.formatException(e, "Exceptions.Havent-Received-Invite"));
+						this.plugin.infoFramed(player, langUtils.formatException(e, "Exceptions.Havent-Received-Invite"), MessageFrame.MessageId.PARTY_INVITE_ERROR);
 						return;
 					}
 
-					this.plugin.infoFrame(player, MessageFrame.MessageId.PARTY_BROADCAST);
+					this.frame(player, MessageFrame.MessageId.PARTY_ACCEPTED);
 					this.plugin.info(player, langUtils.format("Accept-Party.You-Joined", "targetDisplayName", targetParties.getDisplayName()));
-					this.plugin.infoFrame(player, MessageFrame.MessageId.PARTY_BROADCAST);
+					this.frame(player, MessageFrame.MessageId.PARTY_ACCEPTED);
 
 					LanguageUtils targetLangUtils = this.plugin.getLanguageManager().getPlayer(targetParties.getUniqueId());
 
-					this.plugin.infoFrame(targetParties.getPlayer(), MessageFrame.MessageId.PARTY_BROADCAST);
+					this.frame(targetParties.getPlayer(), MessageFrame.MessageId.PARTY_JOINED);
 					this.plugin.info(targetParties.getPlayer(), targetLangUtils.format("Accept-Party.Joined", "displayName", myParties.getDisplayName()));
-					this.plugin.infoFrame(targetParties.getPlayer(), MessageFrame.MessageId.PARTY_BROADCAST);
+					this.frame(targetParties.getPlayer(), MessageFrame.MessageId.PARTY_JOINED);
 
 					for (String partyPlayerUniqueId : targetParties.getParties()) {
 						PartyUtils targetPlayer = this.plugin.getPartyManager().getPlayer(partyPlayerUniqueId);
 						targetLangUtils = this.plugin.getLanguageManager().getPlayer(targetPlayer.getUniqueId());
 
-						this.plugin.infoFrame(targetPlayer.getPlayer(), MessageFrame.MessageId.PARTY_BROADCAST);
+						this.frame(targetPlayer.getPlayer(), MessageFrame.MessageId.PARTY_JOINED);
 						this.plugin.info(targetPlayer.getPlayer(), targetLangUtils.format("Accept-Party.Joined", "displayName", myParties.getDisplayName()));
-						this.plugin.infoFrame(targetPlayer.getPlayer(), MessageFrame.MessageId.PARTY_BROADCAST);
+						this.frame(targetPlayer.getPlayer(), MessageFrame.MessageId.PARTY_JOINED);
 					}
 
 					return;
 				}
-				this.plugin.infoFrame(player, MessageFrame.MessageId.PARTY_BROADCAST);
+				this.frame(player, MessageFrame.MessageId.PARTY_ACCEPT_USAGE);
 				this.plugin.info(player, langUtils.getString("Accept-Party.Usage"));
-				this.plugin.infoFrame(player, MessageFrame.MessageId.PARTY_BROADCAST);
+				this.frame(player, MessageFrame.MessageId.PARTY_ACCEPT_USAGE);
 				return;
 			}
 
 			if (args[0].equalsIgnoreCase("setting")) {
 				if (args.length == 1 || args[1].equalsIgnoreCase("help")) {
+					this.plugin.infoFrame(player, MessageFrame.MessageId.PARTY_SETTING_HELP);
 					for (String key : new String[] {"Command", "AllInvite", "Mute", "Private"})
 						this.plugin.info(player, langUtils.getString("Help-Party-Setting." + key));
+					this.plugin.infoFrame(player, MessageFrame.MessageId.PARTY_SETTING_HELP);
 					return;
 				}
 				if (args.length != 2 || !(args[1].equalsIgnoreCase("allinvite")
 						|| args[1].equalsIgnoreCase("mute") || args[1].equalsIgnoreCase("private"))) {
-					this.plugin.info(player, langUtils.getString("Party-Setting.Usage"));
+					this.plugin.infoFramed(player, langUtils.getString("Party-Setting.Usage"), MessageFrame.MessageId.PARTY_SETTING_USAGE);
 					return;
 				}
 				boolean moderatorMute = args[1].equalsIgnoreCase("mute") && myParties.isJoinedParty();
@@ -473,20 +485,20 @@ public class PartyCommand extends Command implements TabExecutor {
 				try {
 					settingsParty = myParties.isPartyOwner() ? myParties : myParties.getPartyLeader();
 					if (!myParties.isPartyOwner() && !moderatorMute) {
-						this.plugin.info(player, langUtils.getString("Disband.Must-Leader"));
+						this.plugin.infoFramed(player, langUtils.getString("Disband.Must-Leader"), MessageFrame.MessageId.PARTY_MUST_LEADER);
 						return;
 					}
 					if (moderatorMute && !settingsParty.isPartyModerator(player.getUniqueId())) {
-						this.plugin.info(player, langUtils.getString("Disband.Must-Leader"));
+						this.plugin.infoFramed(player, langUtils.getString("Disband.Must-Leader"), MessageFrame.MessageId.PARTY_MUST_LEADER);
 						return;
 					}
 				} catch (NotJoinedException e) {
-					this.plugin.info(player, langUtils.formatException(e, "Exceptions.Not-Joined"));
+					this.plugin.infoFramed(player, langUtils.formatException(e, "Exceptions.Not-Joined"), MessageFrame.MessageId.NO_JOINED_PARTY);
 					return;
 				}
 				if (args[1].equalsIgnoreCase("private") && !player.hasPermission(Permissions.PARTY_PRIVATE)
 						&& !player.hasPermission(Permissions.ADMIN)) {
-					this.plugin.info(player, langUtils.getString("Party-Private.No-Permission"));
+					this.plugin.infoFramed(player, langUtils.getString("Party-Private.No-Permission"), MessageFrame.MessageId.PARTY_PRIVATE_NO_PERMISSION);
 					return;
 				}
 				String field = args[1].equalsIgnoreCase("allinvite") ? "AllInvite"
@@ -495,10 +507,15 @@ public class PartyCommand extends Command implements TabExecutor {
 				boolean enabled = !this.plugin.getBoolean(key);
 				this.plugin.set(key, enabled);
 				if (!this.plugin.isEnabledMySQL()) this.plugin.getDataManager().save();
+				MessageFrame.MessageId settingId = field.equals("AllInvite")
+						? (enabled ? MessageFrame.MessageId.PARTY_SETTING_ALL_INVITE_ENABLED : MessageFrame.MessageId.PARTY_SETTING_ALL_INVITE_DISABLED)
+						: field.equals("Mute")
+						? (enabled ? MessageFrame.MessageId.PARTY_SETTING_MUTE_ENABLED : MessageFrame.MessageId.PARTY_SETTING_MUTE_DISABLED)
+						: (enabled ? MessageFrame.MessageId.PARTY_SETTING_PRIVATE_ENABLED : MessageFrame.MessageId.PARTY_SETTING_PRIVATE_DISABLED);
 				settingsParty.broadcast(langUtils.format("Party-" + field + "." + (enabled ? "Enabled" : "Disabled"),
-					"displayName", settingsParty.getDisplayName()));
+					"displayName", settingsParty.getDisplayName()), settingId);
 				if (field.equals("Mute") && enabled)
-					settingsParty.broadcast(langUtils.getString("Party-Mute.Restricted-Chat-Info"));
+					settingsParty.broadcast(langUtils.getString("Party-Mute.Restricted-Chat-Info"), MessageFrame.MessageId.PARTY_SETTING_MUTE_INFO);
 				return;
 			}
 
@@ -506,44 +523,44 @@ public class PartyCommand extends Command implements TabExecutor {
 				boolean bool = myParties.isEnabledReceiveRequest();
 				if (bool) {
 					myParties.setEnabledReceiveRequest(false);
-					this.plugin.infoFrame(player, MessageFrame.MessageId.PARTY_BROADCAST);
+					this.frame(player, MessageFrame.MessageId.PARTY_TOGGLE_DISABLED);
 					this.plugin.info(player, langUtils.getString("Toggle-Party.Disabled"));
-					this.plugin.infoFrame(player, MessageFrame.MessageId.PARTY_BROADCAST);
+					this.frame(player, MessageFrame.MessageId.PARTY_TOGGLE_DISABLED);
 					return;
 				}
 				myParties.setEnabledReceiveRequest(true);
-				this.plugin.infoFrame(player, MessageFrame.MessageId.PARTY_BROADCAST);
+				this.frame(player, MessageFrame.MessageId.PARTY_TOGGLE_ENABLED);
 				this.plugin.info(player, langUtils.getString("Toggle-Party.Enabled"));
-				this.plugin.infoFrame(player, MessageFrame.MessageId.PARTY_BROADCAST);
+				this.frame(player, MessageFrame.MessageId.PARTY_TOGGLE_ENABLED);
 				return;
 			}
 
 			if (args[0].equalsIgnoreCase("disband")) {
 				try {
 					if (!myParties.isPartyOwner()) {
-						this.plugin.infoFrame(player, MessageFrame.MessageId.PARTY_BROADCAST);
+						this.frame(player, MessageFrame.MessageId.PARTY_MUST_LEADER);
 						this.plugin.info(player, langUtils.getString("Disband.Must-Leader"));
-						this.plugin.infoFrame(player, MessageFrame.MessageId.PARTY_BROADCAST);
+						this.frame(player, MessageFrame.MessageId.PARTY_MUST_LEADER);
 						return;
 					}
 				} catch (NotJoinedException e) {
-					this.plugin.infoFrame(player, MessageFrame.MessageId.PARTY_BROADCAST);
+					this.frame(player, MessageFrame.MessageId.NO_JOINED_PARTY);
 					this.plugin.info(player, langUtils.formatException(e, "Exceptions.Not-Joined"));
-					this.plugin.infoFrame(player, MessageFrame.MessageId.PARTY_BROADCAST);
+					this.frame(player, MessageFrame.MessageId.NO_JOINED_PARTY);
 					return;
 				}
 
-				this.plugin.infoFrame(player, MessageFrame.MessageId.PARTY_BROADCAST);
+				this.frame(player, MessageFrame.MessageId.PARTY_DISBANDED);
 				this.plugin.info(player, langUtils.format("Disband.Disbanded", "displayName", myParties.getDisplayName()));
-				this.plugin.infoFrame(player, MessageFrame.MessageId.PARTY_BROADCAST);
+				this.frame(player, MessageFrame.MessageId.PARTY_DISBANDED);
 
 				for (String partyPlayerUniqueId : myParties.getParties()) {
 					PartyUtils targetPlayer = this.plugin.getPartyManager().getPlayer(partyPlayerUniqueId);
 					LanguageUtils targetLangUtils = this.plugin.getLanguageManager().getPlayer(targetPlayer.getUniqueId());
 
-					this.plugin.infoFrame(targetPlayer.getUniqueId(), MessageFrame.MessageId.PARTY_BROADCAST);
+					this.frame(targetPlayer.getUniqueId(), MessageFrame.MessageId.PARTY_DISBANDED);
 					this.plugin.info(targetPlayer.getUniqueId(), targetLangUtils.format("Disband.Disbanded", "displayName", myParties.getDisplayName()));
-					this.plugin.infoFrame(targetPlayer.getUniqueId(), MessageFrame.MessageId.PARTY_BROADCAST);
+					this.frame(targetPlayer.getUniqueId(), MessageFrame.MessageId.PARTY_DISBANDED);
 
 				}
 
@@ -553,9 +570,9 @@ public class PartyCommand extends Command implements TabExecutor {
 
 			if (args[0].equalsIgnoreCase("kickoffline")) {
 				if (!myParties.isJoinedParty()) {
-					this.plugin.infoFrame(player, MessageFrame.MessageId.PARTY_BROADCAST);
+					this.frame(player, MessageFrame.MessageId.NO_JOINED_PARTY);
 					this.plugin.info(player, langUtils.getString("No-Joined-The-Party"));
-					this.plugin.infoFrame(player, MessageFrame.MessageId.PARTY_BROADCAST);
+					this.frame(player, MessageFrame.MessageId.NO_JOINED_PARTY);
 					return;
 				}
 
@@ -581,17 +598,17 @@ public class PartyCommand extends Command implements TabExecutor {
 
 							String displayName = plugin.getFriendManager().getPlayer(uniqueId).getDisplayName();
 
-							this.plugin.infoFrame(player, MessageFrame.MessageId.PARTY_BROADCAST);
+							this.frame(player, MessageFrame.MessageId.PARTY_MEMBER_REMOVED);
 							this.plugin.info(player, langUtils.format("Remove-Party.Member-Removed", "targetDisplayName", displayName));
-							this.plugin.infoFrame(player, MessageFrame.MessageId.PARTY_BROADCAST);
+							this.frame(player, MessageFrame.MessageId.PARTY_MEMBER_REMOVED);
 
 							for (String partyPlayerUniqueId : myParties.getParties()) {
 								ProxiedPlayer partyPlayer = this.plugin.getProxy().getPlayer(partyPlayerUniqueId);
 								LanguageUtils targetLangUtils = this.plugin.getLanguageManager().getPlayer(partyPlayerUniqueId);
 
-								this.plugin.infoFrame(partyPlayer, MessageFrame.MessageId.PARTY_BROADCAST);
+								this.frame(partyPlayer, MessageFrame.MessageId.PARTY_MEMBER_REMOVED);
 								this.plugin.info(partyPlayer, targetLangUtils.format("Remove-Party.Member-Removed", "targetDisplayName", displayName));
-								this.plugin.infoFrame(partyPlayer, MessageFrame.MessageId.PARTY_BROADCAST);
+								this.frame(partyPlayer, MessageFrame.MessageId.PARTY_MEMBER_REMOVED);
 							}
 							found = true;
 						} catch (NotJoinedException e) {
@@ -601,14 +618,14 @@ public class PartyCommand extends Command implements TabExecutor {
 				if (partyLeader.getParties().isEmpty()) {
 					plugin.set("Parties." + myParties.getUniqueId().toString() + ".Currently-Joined-Party", "NONE");
 					plugin.set("Parties." + myParties.getUniqueId().toString() + ".Party-List", new ArrayList<>());
-					this.plugin.infoFrame(player, MessageFrame.MessageId.PARTY_BROADCAST);
+					this.frame(player, MessageFrame.MessageId.PARTY_DISBANDED);
 					this.plugin.info(player, langUtils.format("Disband.Disbanded", "displayName", myParties.getDisplayName()));
-					this.plugin.infoFrame(player, MessageFrame.MessageId.PARTY_BROADCAST);
+					this.frame(player, MessageFrame.MessageId.PARTY_DISBANDED);
 				}
 				if (!found) {
-					this.plugin.infoFrame(player, MessageFrame.MessageId.PARTY_BROADCAST);
+					this.frame(player, MessageFrame.MessageId.PARTY_KICKOFFLINE_ALL_ONLINE);
 					this.plugin.info(player, langUtils.getString("KickOffline.AllOnline"));
-					this.plugin.infoFrame(player, MessageFrame.MessageId.PARTY_BROADCAST);
+					this.frame(player, MessageFrame.MessageId.PARTY_KICKOFFLINE_ALL_ONLINE);
 				}
 				return;
 			}
@@ -636,16 +653,16 @@ public class PartyCommand extends Command implements TabExecutor {
 					try {
 						partyLeader.partyChat(player, message);
 					} catch (NotJoinedException e) {
-						this.plugin.infoFrame(player, MessageFrame.MessageId.PARTY_BROADCAST);
+						this.frame(player, MessageFrame.MessageId.CHAT_NEED_PARTY);
 						this.plugin.info(player, langUtils.getString("Chat.NeedInAParty"));
-						this.plugin.infoFrame(player, MessageFrame.MessageId.PARTY_BROADCAST);
+						this.frame(player, MessageFrame.MessageId.CHAT_NEED_PARTY);
 						return;
 					}
 					return;
 				}
-				this.plugin.infoFrame(player, MessageFrame.MessageId.PARTY_BROADCAST);
+				this.frame(player, MessageFrame.MessageId.PARTY_CHAT_USAGE);
 				this.plugin.info(player, langUtils.getString("Chat.ChatUsage"));
-				this.plugin.infoFrame(player, MessageFrame.MessageId.PARTY_BROADCAST);
+				this.frame(player, MessageFrame.MessageId.PARTY_CHAT_USAGE);
 				return;
 			}
 
@@ -658,7 +675,7 @@ public class PartyCommand extends Command implements TabExecutor {
 	private void printHelp(ProxiedPlayer player) {
 		LanguageUtils langUtils = this.plugin.getLanguageManager().getPlayer(player);
 
-		this.plugin.infoFrame(player, MessageFrame.MessageId.PARTY_BROADCAST);
+		this.frame(player, MessageFrame.MessageId.PARTY_HELP);
 		this.plugin.info(player, langUtils.getString("Help-Party.Command"));
 		this.plugin.info(player, langUtils.getString("Help-Party.Help"));
 		this.plugin.info(player, langUtils.getString("Help-Party.Chat"));
@@ -678,7 +695,7 @@ public class PartyCommand extends Command implements TabExecutor {
 		if (player.hasPermission(Permissions.ADMIN) || player.hasPermission(Permissions.PARTY_HIJACK)) {
 			this.plugin.info(player, langUtils.getString("Help-Party.Hijack"));
 		}
-		this.plugin.infoFrame(player, MessageFrame.MessageId.PARTY_BROADCAST);
+		this.frame(player, MessageFrame.MessageId.PARTY_HELP);
 	}
 
 	private void invite(ProxiedPlayer player, PartyUtils myParties, String args) {
@@ -690,25 +707,25 @@ public class PartyCommand extends Command implements TabExecutor {
 		if (!leader.getUniqueId().equals(player.getUniqueId())
 				&& !leader.isPartyModerator(player.getUniqueId())
 				&& !this.plugin.getBoolean("Parties." + leader.getUniqueId() + ".AllInvite")) {
-			this.plugin.info(player, langUtils.getString("Party-AllInvite.No-Invite-Permission"));
+			this.plugin.infoFramed(player, langUtils.getString("Party-AllInvite.No-Invite-Permission"), MessageFrame.MessageId.PARTY_ALL_INVITE_NO_PERMISSION);
 			return;
 		}
 		final PartyUtils invitationParty = leader;
 
 		UUID target = this.plugin.getPlayerManager().getPlayerUniqueId(args);
 		if (target == null) {
-			this.plugin.infoFrame(player, MessageFrame.MessageId.PARTY_BROADCAST);
+			this.frame(player, MessageFrame.MessageId.PLAYER_NOT_FOUND);
 			this.plugin.info(player, langUtils.format("Cant-Find", "name", args));
-			this.plugin.infoFrame(player, MessageFrame.MessageId.PARTY_BROADCAST);
+			this.frame(player, MessageFrame.MessageId.PLAYER_NOT_FOUND);
 			return;
 		}
 		PartyUtils targetParties = this.plugin.getPartyManager().getPlayer(target);
 		LanguageUtils targetLangUtils = this.plugin.getLanguageManager().getPlayer(target);
 
 		if (targetParties.getPlayer() == null) {
-			this.plugin.infoFrame(player, MessageFrame.MessageId.PARTY_BROADCAST);
+			this.frame(player, MessageFrame.MessageId.TELL_OFFLINE);
 			this.plugin.info(player, langUtils.format("Tell-Command.Offline", "targetDisplayName", targetParties.getDisplayName()));
-			this.plugin.infoFrame(player, MessageFrame.MessageId.PARTY_BROADCAST);
+			this.frame(player, MessageFrame.MessageId.TELL_OFFLINE);
 			return;
 		}
 
@@ -750,19 +767,19 @@ public class PartyCommand extends Command implements TabExecutor {
 				return;
 			}
 
-			this.plugin.infoFrame(player, MessageFrame.MessageId.PARTY_BROADCAST);
+			this.frame(player, MessageFrame.MessageId.PARTY_INVITE_EXPIRED_SELF);
 			plugin.info(player, langUtils.format("Invite.Request.Expired.Your-Self", "targetDisplayName", targetParties.getDisplayName()));
-			this.plugin.infoFrame(player, MessageFrame.MessageId.PARTY_BROADCAST);
+			this.frame(player, MessageFrame.MessageId.PARTY_INVITE_EXPIRED_SELF);
 
 			if (invitationParty.getParties().size() == 0) {
-				this.plugin.infoFrame(player, MessageFrame.MessageId.PARTY_BROADCAST);
+				this.frame(player, MessageFrame.MessageId.PARTY_ALL_LEFT);
 				plugin.info(player, langUtils.getString("Invite.All-Left"));
-				this.plugin.infoFrame(player, MessageFrame.MessageId.PARTY_BROADCAST);
+				this.frame(player, MessageFrame.MessageId.PARTY_ALL_LEFT);
 			}
 
-			this.plugin.infoFrame(target, MessageFrame.MessageId.PARTY_BROADCAST);
+			this.frame(target, MessageFrame.MessageId.PARTY_INVITE_EXPIRED_TARGET);
 			plugin.info(target, targetLangUtils.format("Invite.Request.Expired.Target", "displayName", invitationParty.getDisplayName()));
-			this.plugin.infoFrame(target, MessageFrame.MessageId.PARTY_BROADCAST);
+			this.frame(target, MessageFrame.MessageId.PARTY_INVITE_EXPIRED_TARGET);
 			}, 1, TimeUnit.MINUTES);
 		} catch (IllegalStateException rejected) {
 			try { invitationParty.removeRequest(target); } catch (NotInvitedException ignored) { }

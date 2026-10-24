@@ -740,20 +740,33 @@ public class Main extends Plugin {
 	}
 
 	public void infoFramed(ProxiedPlayer player, String message, MessageFrame.MessageId messageId) {
+		this.infoFramed(player, message, messageId, null);
+	}
+
+	public void infoFramed(ProxiedPlayer player, String message, MessageFrame.MessageId messageId, MessageFrame.MessageId legacyId) {
 		if (player == null || message == null || message.isEmpty() || messageId == null) return;
-		this.infoFrame(player, messageId);
+		this.infoFrame(player, messageId, legacyId);
 		this.info(player, message);
-		this.infoFrame(player, messageId);
+		this.infoFrame(player, messageId, legacyId);
 	}
 
 	public void infoFrame(ProxiedPlayer player, MessageFrame.MessageId messageId) {
-		if (!this.shouldFrame(player, messageId)) return;
+		this.infoFrame(player, messageId, null);
+	}
+
+	public void infoFrame(ProxiedPlayer player, MessageFrame.MessageId messageId, MessageFrame.MessageId legacyId) {
+		if (player == null || !this.shouldFrame(messageId, legacyId)) return;
 		this.info(player, this.getLanguageManager().getPlayer(player).getString(Messages.HYPHEN));
 	}
 
 	public void infoFrame(UUID uuid, MessageFrame.MessageId messageId) {
 		if (uuid == null) return;
 		this.infoFrame(this.getProxy().getPlayer(uuid), messageId);
+	}
+
+	public void infoFrame(UUID uuid, MessageFrame.MessageId messageId, MessageFrame.MessageId legacyId) {
+		if (uuid == null) return;
+		this.infoFrame(this.getProxy().getPlayer(uuid), messageId, legacyId);
 	}
 
 	public void infoFrameConsole(MessageFrame.MessageId messageId) {
@@ -769,23 +782,33 @@ public class Main extends Plugin {
 		this.infoFrameConsole(messageId);
 	}
 
-	private boolean shouldFrame(ProxiedPlayer player, MessageFrame.MessageId messageId) {
-		return player != null && this.shouldFrame(messageId);
+	private boolean shouldFrame(MessageFrame.MessageId messageId) {
+		return this.shouldFrame(messageId, null);
 	}
 
-	private boolean shouldFrame(MessageFrame.MessageId messageId) {
+	private boolean shouldFrame(MessageFrame.MessageId messageId, MessageFrame.MessageId legacyId) {
 		Configuration hyphen = this.getConfigManager().getHyphenConfig();
 		if (messageId == null || !hyphen.getBoolean("Enable", true)) return false;
 		String categoryPath = "Categories.Enable-" + messageId.getCategory().configKey();
 		boolean categoryEnabled = hyphen.getBoolean(categoryPath, true);
 		String overridePath = "Messages." + messageId.name();
 		Boolean override = hyphen.contains(overridePath) ? Boolean.valueOf(hyphen.getBoolean(overridePath)) : null;
-		return MessageFrame.shouldFrame(false, categoryEnabled, override);
+		Boolean legacyOverride = null;
+		if (legacyId != null) {
+			String legacyPath = "Messages." + legacyId.name();
+			if (hyphen.contains(legacyPath)) legacyOverride = Boolean.valueOf(hyphen.getBoolean(legacyPath));
+		}
+		return MessageFrame.shouldFrame(false, categoryEnabled, override, legacyOverride);
 	}
 
 	public void infoFramed(UUID uuid, String message, MessageFrame.MessageId messageId) {
 		if (uuid == null) return;
 		this.infoFramed(this.getProxy().getPlayer(uuid), message, messageId);
+	}
+
+	public void infoFramed(UUID uuid, String message, MessageFrame.MessageId messageId, MessageFrame.MessageId legacyId) {
+		if (uuid == null) return;
+		this.infoFramed(this.getProxy().getPlayer(uuid), message, messageId, legacyId);
 	}
 
 	public void infoFramed(UUID uuid, TextComponent message, MessageFrame.MessageId messageId) {
