@@ -97,11 +97,25 @@ public class FriendManager {
 			return this.getPrefix() + this.getName();
 		}
 
-		// Resolve private nickname data only for the viewer requesting this display name.
+		// Resolve private prefix and nickname data for the viewer requesting this display name.
 		public String getDisplayNameFor(UUID viewer) {
+			return this.getPrefixFor(viewer) + this.getNameFor(viewer);
+		}
+
+		public String getNameFor(UUID viewer) {
 			String nickname = plugin.getFriendNickname(viewer, this.uuid);
-			if (nickname == null || nickname.trim().isEmpty()) return this.getDisplayName();
-			return this.getPrefix() + nickname.trim() + "*";
+			return nickname == null || nickname.trim().isEmpty() ? this.getName() : nickname.trim() + "*";
+		}
+
+		public String getPrefixFor(UUID viewer) {
+			String personal = plugin.getFriendDisplayPrefix(viewer, this.uuid);
+			return personal == null || personal.isEmpty() ? this.getPrefix() : this.buildPrefix(personal);
+		}
+
+		public String getPrefixColorFor(UUID viewer) {
+			String personal = plugin.getFriendDisplayPrefix(viewer, this.uuid);
+			if (personal == null || personal.isEmpty()) return this.getPrefixColor();
+			return colorOnlyPrefix(personal);
 		}
 
 		public String getPrefixColor() {
@@ -380,6 +394,17 @@ public class FriendManager {
 			return this;
 		}
 
+	}
+
+	static String colorOnlyPrefix(String personal) {
+		String translated = ChatColor.translateAlternateColorCodes('&', personal);
+		String color = "";
+		for (int i = 0; i + 1 < translated.length(); i++) {
+			if (translated.charAt(i) != ChatColor.COLOR_CHAR) continue;
+			char code = Character.toLowerCase(translated.charAt(++i));
+			if ("0123456789abcdefr".indexOf(code) >= 0) color = "&" + code;
+		}
+		return color;
 	}
 
 }

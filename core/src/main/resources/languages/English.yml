@@ -158,9 +158,17 @@ Force-Add:
   Target: "&aYou are now friends with %displayName% &c&l[FORCE]"
 
 Prefix:
-  Usage: "&cUsage: /friend prefix <player> <prefix>"
-  Current: "&7%targetDisplayName%&e's currently prefix is '%prefix%&e'"
-  To: "&7%targetDisplayName%&e's prefix has been changed to '%prefix%&e'"
+  Usage: "&cUsage: /friend prefix <friend> [prefix|reset]"
+  MustBeFriends: "&cThat player is not on your friends list."
+  Unset: "&eNo private prefix is set for %targetDisplayName%&e."
+  Current: "&eYour private prefix for %targetDisplayName% &eis '%prefix%&e'"
+  To: "&eYour private prefix for %targetDisplayName% &eis now '%prefix%&e'"
+  Cleared: "&aYour private prefix for %targetDisplayName% &awas cleared."
+  Invalid: "&cPrefix must not be empty or contain control characters."
+  TooLong: "&cThe prefix must be at most %maxLength% characters."
+Console-Prefix:
+  Usage: "&cUsage: /friendconsole prefix <player> <prefix>"
+  To: "&eGlobal fallback prefix for %targetDisplayName% &eis now '%prefix%&e'"
   TooLong: "&cThe prefix must be at most %maxLength% characters."
 Nickname:
   Usage: "&cUsage: /friend nickname <friend> [nickname]"
@@ -260,7 +268,8 @@ Help:
   List: "&e/friend list &7- &bList your friends"
   Ignore: "&e/friend ignore &7- &bManage Ignore list"
   Force-Add: "&e/friend force-add &7- &bYou will be forced to be friends with the player."
-  Prefix: "&e/friend prefix &7- &bSet player prefix."
+  Prefix: "&e/friend prefix <friend> [prefix|reset] &7- &bSet a private friend prefix"
+  Console-Prefix: "&e/friend prefix <player> <prefix> &7- &bSet a global fallback prefix"
   Toggle: "&e/friend toggle &7- &bToggle friend request."
   Reload: "&e/friend reload &7- &bReload the config file."
 

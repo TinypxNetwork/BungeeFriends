@@ -65,7 +65,7 @@ public class ReplyCommand extends Command {
 
 			if (targetFriends.getPlayer() == null || (this.plugin.getBoolean("Plugin.Enable-Status")
 					&& this.plugin.getStatusManager().getStatus(targetUniqueId) == net.simplyrin.bungeefriends.utils.StatusManager.Status.APPEAR_OFFLINE)) {
-				this.plugin.infoFramed(player, langUtils.format("Tell-Command.Offline", "targetDisplayName", targetFriends.getDisplayName()),
+				this.plugin.infoFramed(player, langUtils.format("Tell-Command.Offline", "targetDisplayName", targetFriends.getDisplayNameFor(player.getUniqueId())),
 						MessageFrame.MessageId.TELL_OFFLINE);
 				return;
 			}
@@ -75,8 +75,8 @@ public class ReplyCommand extends Command {
 				message = message + args[i] + " ";
 			}
 
-			this.plugin.info(player, langUtils.format("Tell-Command.YourSelf", "targetDisplayName", targetFriends.getDisplayName(), "message", message));
-			this.plugin.info(targetFriends.getPlayer(), targetLangUtils.format("Tell-Command.Target", "displayName", myFriends.getDisplayName(), "message", message));
+			this.plugin.info(player, langUtils.format("Tell-Command.YourSelf", "targetDisplayName", targetFriends.getDisplayNameFor(player.getUniqueId()), "message", message));
+			this.plugin.info(targetFriends.getPlayer(), targetLangUtils.format("Tell-Command.Target", "displayName", myFriends.getDisplayNameFor(targetFriends.getUniqueId()), "message", message));
 
 			ReplyTargetUtils.recordConversation(this.plugin.getReplyTargetMap(), player.getUniqueId(), targetFriends.getUniqueId());
 			return;
@@ -84,7 +84,7 @@ public class ReplyCommand extends Command {
 
 		FriendUtils targetFriends = this.plugin.getFriendManager().getPlayer(targetUniqueId);
 		MessageOrder.sendPlayer(this.plugin, player, langUtils, "Reply-Usage", MessageFrame.MessageId.REPLY_USAGE,
-				MessageFormatter.values("targetDisplayName", targetFriends.getDisplayName()), null, Collections.emptySet());
+				MessageFormatter.values("targetDisplayName", targetFriends.getDisplayNameFor(player.getUniqueId())), null, Collections.emptySet());
 	}
 
 }

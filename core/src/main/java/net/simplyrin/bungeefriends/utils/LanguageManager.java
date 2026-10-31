@@ -38,9 +38,23 @@ public class LanguageManager {
 
 	static String resolveMessage(Configuration selected, Configuration bundled, Configuration english, String key) {
 		String result = selected.getString(key);
-		if (result != null && !result.isEmpty()) return result;
+		if (result != null && !result.isEmpty() && !isOldGlobalPrefixText(key, result)) return result;
 		result = bundled.getString(key);
 		return result == null || result.isEmpty() ? english.getString(key) : result;
+	}
+
+	private static boolean isOldGlobalPrefixText(String key, String text) {
+		switch (key) {
+		case "Prefix.Usage": return text.equals("&cUsage: /friend prefix <player> <prefix>")
+				|| text.equals("&c用法: /friend prefix <玩家> <前缀>");
+		case "Prefix.Current": return text.equals("&7%targetDisplayName%&e's currently prefix is '%prefix%&e'")
+				|| text.equals("&e%targetDisplayName% &e的前缀是 '%prefix%&e'");
+		case "Prefix.To": return text.equals("&7%targetDisplayName%&e's prefix has been changed to '%prefix%&e'")
+				|| text.equals("&e已将 %targetDisplayName% &e的前缀设置为 '%prefix%&e'");
+		case "Help.Prefix": return text.equals("&e/friend prefix &7- &bSet player prefix.")
+				|| text.equals("&e/friend prefix <玩家> <前缀> &7- &b设置玩家的显示前缀（管理员命令）");
+		default: return false;
+		}
 	}
 
 	public LanguageManager(Main plugin) {

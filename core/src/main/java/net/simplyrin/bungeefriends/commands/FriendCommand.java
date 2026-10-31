@@ -66,11 +66,10 @@ public class FriendCommand extends Command implements TabExecutor {
 		if (!this.plugin.getBoolean("Plugin.Enable-Tab-Complete") || args == null || args.length == 0) return list;
 		String input = args[args.length - 1] == null ? "" : args[args.length - 1].toLowerCase(Locale.ROOT);
 		if (args.length == 1) {
-			String[] commands = {"add", "remove", "removeall", "accept", "deny", "requests", "note", "nickname", "notifications", "best", "list", "lang", "language", "ignore", "toggle", "help"};
+			String[] commands = {"add", "remove", "removeall", "accept", "deny", "requests", "note", "nickname", "prefix", "notifications", "best", "list", "lang", "language", "ignore", "toggle", "help"};
 			for (String command : commands) addIfMatches(list, command, input);
 			if (sender.hasPermission(Permissions.FORCE_ADD) || sender.hasPermission(Permissions.ADMIN)) addIfMatches(list, "force-add", input);
 			if (sender.hasPermission(Permissions.ADMIN)) {
-				addIfMatches(list, "prefix", input);
 				addIfMatches(list, "reload", input);
 			}
 			if (!list.isEmpty() || input.isEmpty()) return list;
@@ -96,6 +95,8 @@ public class FriendCommand extends Command implements TabExecutor {
 		} else if (command.equals("note") && args.length == 3) {
 			addIfMatches(list, "reset", input);
 			addIfMatches(list, "confirm", input);
+		} else if (command.equals("prefix") && args.length == 3) {
+			addIfMatches(list, "reset", input);
 		} else if (args.length == 2 && (command.equals("add") || command.equals("remove") || command.equals("accept")
 				|| command.equals("deny") || command.equals("force-add") || command.equals("prefix"))) {
 			return playerMatches(sender, input);
@@ -154,22 +155,24 @@ public class FriendCommand extends Command implements TabExecutor {
 					}
 					FriendUtils targetFriends = this.plugin.getFriendManager().getPlayer(target);
 					LanguageUtils targetLangUtils = this.plugin.getLanguageManager().getPlayer(target);
+					String nameForViewer = targetFriends.getDisplayNameFor(player.getUniqueId());
+					String nameForTarget = myFriends.getDisplayNameFor(target);
 
 					try {
 						myFriends.remove(target);
 					} catch (NotAddedException e) {
-						this.plugin.infoFramed(player, langUtils.format("Exceptions.IsntOnYourFriends", "targetDisplayName", targetFriends.getDisplayName()),
+						this.plugin.infoFramed(player, langUtils.format("Exceptions.IsntOnYourFriends", "targetDisplayName", targetFriends.getDisplayNameFor(player.getUniqueId())),
 								MessageFrame.MessageId.FRIEND_REMOVE_NOT_FRIEND);
 						return;
 					} catch (SelfException e) {
 						this.plugin.infoFramed(player, langUtils.getString("Exceptions.Cant-Remove-Yourself"), MessageFrame.MessageId.FRIEND_REMOVE_SELF);
 						return;
 					}
-					this.plugin.infoFramed(player, langUtils.format("Remove.YourSelf", "targetDisplayName", targetFriends.getDisplayName()),
+					this.plugin.infoFramed(player, langUtils.format("Remove.YourSelf", "targetDisplayName", nameForViewer),
 							MessageFrame.MessageId.FRIEND_REMOVE_DONE);
 
 					if (this.plugin.getBoolean("Plugin.Enable-Friend-Removal-Notifications")) {
-						this.plugin.infoFramed(target, targetLangUtils.format("Remove.Target", "displayName", myFriends.getDisplayName()),
+						this.plugin.infoFramed(target, targetLangUtils.format("Remove.Target", "displayName", nameForTarget),
 								MessageFrame.MessageId.FRIEND_REMOVE_TARGET);
 					}
 					return;
@@ -229,10 +232,10 @@ public class FriendCommand extends Command implements TabExecutor {
 						return;
 					}
 
-					this.plugin.infoFramed(player, langUtils.format("Accept.YourSelf", "targetDisplayName", targetFriends.getDisplayName()),
+					this.plugin.infoFramed(player, langUtils.format("Accept.YourSelf", "targetDisplayName", targetFriends.getDisplayNameFor(player.getUniqueId())),
 							MessageFrame.MessageId.FRIEND_ACCEPTED);
 
-					this.plugin.infoFramed(target, targetLangUtils.format("Accept.Target", "displayName", myFriends.getDisplayName()),
+					this.plugin.infoFramed(target, targetLangUtils.format("Accept.Target", "displayName", myFriends.getDisplayNameFor(target)),
 							MessageFrame.MessageId.FRIEND_ACCEPT_NOTICE);
 
 					return;
@@ -258,7 +261,7 @@ public class FriendCommand extends Command implements TabExecutor {
 						return;
 					}
 
-					this.plugin.infoFramed(player, langUtils.format("Deny.Declined", "targetDisplayName", targetFriends.getDisplayName()),
+					this.plugin.infoFramed(player, langUtils.format("Deny.Declined", "targetDisplayName", targetFriends.getDisplayNameFor(player.getUniqueId())),
 							MessageFrame.MessageId.FRIEND_DENIED);
 					return;
 				}
@@ -346,10 +349,10 @@ public class FriendCommand extends Command implements TabExecutor {
 				boolean clear = nickname.isEmpty() || (original != null && nickname.equalsIgnoreCase(original));
 				if (clear) {
 					this.plugin.clearFriendNickname(player.getUniqueId(), target);
-					this.plugin.infoFramed(player, langUtils.format("Nickname.Cleared", "targetDisplayName", targetFriends.getDisplayName()), MessageFrame.MessageId.FRIEND_NICKNAME_CLEARED);
+					this.plugin.infoFramed(player, langUtils.format("Nickname.Cleared", "targetDisplayName", targetFriends.getDisplayNameFor(player.getUniqueId())), MessageFrame.MessageId.FRIEND_NICKNAME_CLEARED);
 				} else {
 					this.plugin.setFriendNickname(player.getUniqueId(), target, nickname);
-					this.plugin.infoFramed(player, langUtils.format("Nickname.Set", "targetDisplayName", targetFriends.getDisplayName(), "nickname", nickname), MessageFrame.MessageId.FRIEND_NICKNAME_SET);
+					this.plugin.infoFramed(player, langUtils.format("Nickname.Set", "targetDisplayName", targetFriends.getDisplayNameFor(player.getUniqueId()), "nickname", nickname), MessageFrame.MessageId.FRIEND_NICKNAME_SET);
 				}
 				return;
 			}
@@ -372,7 +375,7 @@ public class FriendCommand extends Command implements TabExecutor {
 				boolean best = !this.plugin.isBestFriend(player.getUniqueId(), target);
 				this.plugin.setBestFriend(player.getUniqueId(), target, best);
 				this.plugin.infoFramed(player, langUtils.format(best ? "Best.Enabled" : "Best.Disabled",
-						"targetDisplayName", targetFriends.getDisplayName()), best ? MessageFrame.MessageId.FRIEND_BEST_ENABLED : MessageFrame.MessageId.FRIEND_BEST_DISABLED);
+						"targetDisplayName", targetFriends.getDisplayNameFor(player.getUniqueId())), best ? MessageFrame.MessageId.FRIEND_BEST_ENABLED : MessageFrame.MessageId.FRIEND_BEST_DISABLED);
 				return;
 			}
 
@@ -417,7 +420,7 @@ public class FriendCommand extends Command implements TabExecutor {
 						prefix = ChatColor.stripColor(prefix).trim();
 
 						if (item.getNoColorPrefix().equals(prefix)) {
-							String displayName = colorOnly ? targetFriends.getPrefixColor() + targetFriends.getName() : targetFriends.getDisplayName();
+							String displayName = colorOnly ? targetFriends.getPrefixColorFor(player.getUniqueId()) + targetFriends.getNameFor(player.getUniqueId()) : targetFriends.getDisplayNameFor(player.getUniqueId());
 
 							added.add(uuid);
 
@@ -441,7 +444,7 @@ public class FriendCommand extends Command implements TabExecutor {
 					String prefix = ChatColor.translateAlternateColorCodes('&', targetFriends.getPrefix());
 					prefix = ChatColor.stripColor(prefix);
 
-					String displayName = colorOnly ? targetFriends.getPrefixColor() + targetFriends.getName() : targetFriends.getDisplayName();
+					String displayName = colorOnly ? targetFriends.getPrefixColorFor(player.getUniqueId()) + targetFriends.getNameFor(player.getUniqueId()) : targetFriends.getDisplayNameFor(player.getUniqueId());
 
 					added.add(uuid);
 
@@ -505,12 +508,12 @@ public class FriendCommand extends Command implements TabExecutor {
 							try {
 								myFriends.addIgnore(target);
 							} catch (AlreadyAddedException e) {
-								this.plugin.infoFramed(player, langUtils.format("Ignore.AlreadyAdded", "targetDisplayName", targetFriends.getDisplayName()),
+								this.plugin.infoFramed(player, langUtils.format("Ignore.AlreadyAdded", "targetDisplayName", targetFriends.getDisplayNameFor(player.getUniqueId())),
 										MessageFrame.MessageId.IGNORE_ALREADY_ADDED);
 								return;
 							}
 
-							this.plugin.infoFramed(player, langUtils.format("Ignore.Added", "targetDisplayName", targetFriends.getDisplayName()),
+							this.plugin.infoFramed(player, langUtils.format("Ignore.Added", "targetDisplayName", targetFriends.getDisplayNameFor(player.getUniqueId())),
 									MessageFrame.MessageId.IGNORE_ADDED);
 							return;
 						}
@@ -531,12 +534,12 @@ public class FriendCommand extends Command implements TabExecutor {
 							try {
 								myFriends.removeIgnore(target);
 							} catch (NotAddedException e) {
-								this.plugin.infoFramed(player, langUtils.format("Ignore.NotAdded", "targetDisplayName", targetFriends.getDisplayName()),
+								this.plugin.infoFramed(player, langUtils.format("Ignore.NotAdded", "targetDisplayName", targetFriends.getDisplayNameFor(player.getUniqueId())),
 										MessageFrame.MessageId.IGNORE_NOT_ADDED);
 								return;
 							}
 
-							this.plugin.infoFramed(player, langUtils.format("Ignore.Removed", "targetDisplayName", targetFriends.getDisplayName()),
+							this.plugin.infoFramed(player, langUtils.format("Ignore.Removed", "targetDisplayName", targetFriends.getDisplayNameFor(player.getUniqueId())),
 									MessageFrame.MessageId.IGNORE_REMOVED, MessageFrame.MessageId.IGNORE_NOT_ADDED);
 							return;
 						}
@@ -556,7 +559,7 @@ public class FriendCommand extends Command implements TabExecutor {
 						List<String> entries = new ArrayList<>();
 						for (String targetUniqueId : myFriends.getIgnoreList()) {
 							FriendUtils targetFriends = this.plugin.getFriendManager().getPlayer(UUID.fromString(targetUniqueId));
-							entries.add(langUtils.format("Ignore.List-Entry", "targetDisplayName", targetFriends.getDisplayName()));
+							entries.add(langUtils.format("Ignore.List-Entry", "targetDisplayName", targetFriends.getDisplayNameFor(player.getUniqueId())));
 						}
 						MessageOrder.sendPlayer(this.plugin, player, langUtils, "Ignore-List", MessageFrame.MessageId.IGNORE_LIST,
 								MessageFormatter.values("size", entries.size()), Collections.singletonMap("@entries", MessageOrder.Block.text(entries, true)), Collections.emptySet());
@@ -594,10 +597,10 @@ public class FriendCommand extends Command implements TabExecutor {
 					}
 
 					this.plugin.infoFramed(player, langUtils.format("Force-Add.YourSelf",
-							"targetDisplayName", targetFriends.getDisplayName()), MessageFrame.MessageId.FRIEND_FORCE_ADD_SELF);
+							"targetDisplayName", targetFriends.getDisplayNameFor(player.getUniqueId())), MessageFrame.MessageId.FRIEND_FORCE_ADD_SELF);
 
 					this.plugin.infoFramed(target, targetLangUtils.format("Force-Add.Target",
-							"displayName", myFriends.getDisplayName()), MessageFrame.MessageId.FRIEND_FORCE_ADD_TARGET);
+							"displayName", myFriends.getDisplayNameFor(target)), MessageFrame.MessageId.FRIEND_FORCE_ADD_TARGET);
 					return;
 				}
 
@@ -637,11 +640,6 @@ public class FriendCommand extends Command implements TabExecutor {
 			}
 
 			if (args[0].equalsIgnoreCase("prefix")) {
-				if (!player.hasPermission(Permissions.ADMIN)) {
-					this.plugin.infoFramed(player, langUtils.getString(Messages.NO_PERMISSION), MessageFrame.MessageId.NO_PERMISSION);
-					return;
-				}
-
 				if (args.length > 1) {
 					UUID target = this.plugin.getPlayerManager().getPlayerUniqueId(args[1]);
 					if (target == null) {
@@ -650,33 +648,43 @@ public class FriendCommand extends Command implements TabExecutor {
 					}
 
 					FriendUtils targetFriends = this.plugin.getFriendManager().getPlayer(target);
-
-					if (args.length > 2) {
-						String prefix = "";
-						for (int i = 2; i < args.length; i++) {
-							prefix += args[i] + " ";
-						}
-						int maxLength = this.plugin.getConfigManager().getConfig().getInt("Plugin.Friend.Max-Prefix-Length", 16);
-						if (prefix.trim().length() > maxLength) {
-							this.plugin.infoFramed(player, langUtils.format("Prefix.TooLong", "maxLength", maxLength), MessageFrame.MessageId.FRIEND_PREFIX_TOO_LONG);
-							return;
-						}
-
-						if (prefix.trim().length() <= 3) {
-							prefix = prefix.trim();
-						}
-						String displayName = targetFriends.getDisplayName();
-						targetFriends.setPrefix(prefix);
-						this.plugin.infoFramed(player, langUtils.format("Prefix.To",
-								"targetDisplayName", displayName,
-								"prefix", ChatColor.translateAlternateColorCodes('&', prefix.trim())), MessageFrame.MessageId.FRIEND_PREFIX_SET);
+					if (!myFriends.isFriend(target)) {
+						this.plugin.infoFramed(player, langUtils.getString("Prefix.MustBeFriends"), MessageFrame.MessageId.FRIEND_PREFIX_USAGE);
+						return;
+					}
+					String displayName = targetFriends.getDisplayNameFor(player.getUniqueId());
+					if (args.length == 2) {
+						String current = this.plugin.getFriendDisplayPrefix(player.getUniqueId(), target);
+						this.plugin.infoFramed(player, current == null || current.isEmpty()
+								? langUtils.format("Prefix.Unset", "targetDisplayName", displayName)
+								: langUtils.format("Prefix.Current", "targetDisplayName", displayName,
+										"prefix", ChatColor.translateAlternateColorCodes('&', current.trim())), MessageFrame.MessageId.FRIEND_PREFIX_CURRENT);
+						return;
+					}
+					if (args.length == 3 && args[2].equalsIgnoreCase("reset")) {
+						this.plugin.clearFriendDisplayPrefix(player.getUniqueId(), target);
+						this.plugin.infoFramed(player, langUtils.format("Prefix.Cleared", "targetDisplayName", targetFriends.getDisplayNameFor(player.getUniqueId())),
+								MessageFrame.MessageId.FRIEND_PREFIX_SET);
 						return;
 					}
 
-					this.plugin.infoFramed(player, langUtils.format("Prefix.Current",
-							"targetDisplayName", targetFriends.getDisplayName(),
-							"prefix", targetFriends.getPrefix().trim()), MessageFrame.MessageId.FRIEND_PREFIX_CURRENT);
-					return;
+					if (args.length > 2) {
+						String prefix = String.join(" ", Arrays.copyOfRange(args, 2, args.length)).trim();
+						int maxLength = this.plugin.getConfigManager().getConfig().getInt("Plugin.Friend.Max-Prefix-Length", 16);
+						if (prefix.isEmpty() || prefix.chars().anyMatch(Character::isISOControl)) {
+							this.plugin.infoFramed(player, langUtils.getString("Prefix.Invalid"), MessageFrame.MessageId.FRIEND_PREFIX_TOO_LONG);
+							return;
+						}
+						if (prefix.length() > maxLength) {
+							this.plugin.infoFramed(player, langUtils.format("Prefix.TooLong", "maxLength", maxLength), MessageFrame.MessageId.FRIEND_PREFIX_TOO_LONG);
+							return;
+						}
+						this.plugin.setFriendDisplayPrefix(player.getUniqueId(), target, prefix);
+						this.plugin.infoFramed(player, langUtils.format("Prefix.To",
+								"targetDisplayName", displayName,
+								"prefix", ChatColor.translateAlternateColorCodes('&', prefix)), MessageFrame.MessageId.FRIEND_PREFIX_SET);
+						return;
+					}
 				}
 
 				this.plugin.infoFramed(player, langUtils.getString("Prefix.Usage"), MessageFrame.MessageId.FRIEND_PREFIX_USAGE);
@@ -705,7 +713,6 @@ public class FriendCommand extends Command implements TabExecutor {
 	public void printHelp(ProxiedPlayer player, LanguageUtils langUtils) {
 		Set<String> hidden = new HashSet<>();
 		if (!player.hasPermission(Permissions.ADMIN)) {
-			hidden.add("Help.Prefix");
 			hidden.add("Help.Reload");
 			if (!player.hasPermission(Permissions.FORCE_ADD)) hidden.add("Help.Force-Add");
 		}
@@ -729,7 +736,7 @@ public class FriendCommand extends Command implements TabExecutor {
 					|| this.plugin.getStatusManager().getStatus(targetId) != net.simplyrin.bungeefriends.utils.StatusManager.Status.APPEAR_OFFLINE);
 			String nickname = this.plugin.getFriendNickname(player.getUniqueId(), targetId);
 			boolean nicked = nickname != null && !nickname.trim().isEmpty();
-			String prefix = colorOnly ? targetFriends.getPrefixColor() : targetFriends.getPrefix();
+			String prefix = colorOnly ? targetFriends.getPrefixColorFor(player.getUniqueId()) : targetFriends.getPrefixFor(player.getUniqueId());
 			String originalName = targetFriends.getName();
 			String name = nicked ? nickname.trim() + "*" : originalName;
 			entries.add(new FriendListEntry(targetId, target, prefix, name, originalName, online,
@@ -925,7 +932,7 @@ public class FriendCommand extends Command implements TabExecutor {
 			return;
 		}
 
-		this.plugin.infoFramed(player, langUtils.format("Add.Sent", "targetDisplayName", targetFriends.getDisplayName()),
+		this.plugin.infoFramed(player, langUtils.format("Add.Sent", "targetDisplayName", targetFriends.getDisplayNameFor(player.getUniqueId())),
 				MessageFrame.MessageId.FRIEND_REQUEST_SENT);
 
 		TextComponent grayHyphen = MessageBuilder.get("&r &8- &r", null, ChatColor.DARK_GRAY, null, false);
@@ -936,7 +943,7 @@ public class FriendCommand extends Command implements TabExecutor {
 
 		TextComponent actions = MessageBuilder.append(new TextComponent(), accept, grayHyphen, deny, grayHyphen, ignore);
 		MessageOrder.sendPlayer(this.plugin, targetFriends.getPlayer(), targetLangUtils, "Friend-Request-Received",
-				MessageFrame.MessageId.FRIEND_REQUEST_RECEIVED, MessageFormatter.values("displayName", myFriends.getDisplayName()),
+				MessageFrame.MessageId.FRIEND_REQUEST_RECEIVED, MessageFormatter.values("displayName", myFriends.getDisplayNameFor(target)),
 				Collections.singletonMap("@actions", MessageOrder.Block.components(Collections.singletonList(actions), true)), Collections.emptySet());
 
 		try {
@@ -948,9 +955,9 @@ public class FriendCommand extends Command implements TabExecutor {
 					} catch (NotAddedException e) {
 						return;
 					}
-					plugin.infoFramed(player, langUtils.format("Add.Expired.YourSelf", "targetDisplayName", targetFriends.getDisplayName()),
+					plugin.infoFramed(player, langUtils.format("Add.Expired.YourSelf", "targetDisplayName", targetFriends.getDisplayNameFor(player.getUniqueId())),
 							MessageFrame.MessageId.FRIEND_REQUEST_EXPIRED_SELF);
-					plugin.infoFramed(target, targetLangUtils.format("Add.Expired.Target", "displayName", myFriends.getDisplayName()),
+					plugin.infoFramed(target, targetLangUtils.format("Add.Expired.Target", "displayName", myFriends.getDisplayNameFor(target)),
 							MessageFrame.MessageId.FRIEND_REQUEST_EXPIRED_TARGET);
 				}
 			}, 5, TimeUnit.MINUTES);

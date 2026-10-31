@@ -67,7 +67,7 @@ public class FriendConsoleCommand extends Command {
 						}
 						int maxLength = this.plugin.getConfigManager().getConfig().getInt("Plugin.Friend.Max-Prefix-Length", 16);
 						if (prefix.trim().length() > maxLength) {
-							this.plugin.infoFramedConsole(langUtils.format("Prefix.TooLong", "maxLength", maxLength), MessageFrame.MessageId.CONSOLE_PREFIX_TOO_LONG);
+							this.plugin.infoFramedConsole(langUtils.format("Console-Prefix.TooLong", "maxLength", maxLength), MessageFrame.MessageId.CONSOLE_PREFIX_TOO_LONG);
 							return;
 						}
 
@@ -77,12 +77,12 @@ public class FriendConsoleCommand extends Command {
 						String displayName = targetFriends.getDisplayName();
 						targetFriends.setPrefix(prefix);
 
-						this.plugin.infoFramedConsole(langUtils.format("Prefix.To", "targetDisplayName", displayName,
+						this.plugin.infoFramedConsole(langUtils.format("Console-Prefix.To", "targetDisplayName", displayName,
 								"prefix", ChatColor.translateAlternateColorCodes('&', prefix.trim())), MessageFrame.MessageId.CONSOLE_PREFIX_SET);
 						return;
 					}
 				}
-				this.plugin.infoFramedConsole(langUtils.getString("Prefix.Usage").replace("/friend", "/friendconsole"), MessageFrame.MessageId.CONSOLE_PREFIX);
+				this.plugin.infoFramedConsole(langUtils.getString("Console-Prefix.Usage"), MessageFrame.MessageId.CONSOLE_PREFIX);
 				return;
 			}
 
@@ -151,7 +151,8 @@ public class FriendConsoleCommand extends Command {
 		}
 
 		MessageOrder.sendConsole(this.plugin, langUtils, "Console-Help", MessageFrame.MessageId.CONSOLE_HELP,
-				null, line -> line.replace("/friend", "/friendconsole"));
+				Collections.singletonMap("Help.Prefix", langUtils.getString("Help.Console-Prefix")),
+				line -> line.replace("/friend", "/friendconsole"));
 		return;
 	}
 

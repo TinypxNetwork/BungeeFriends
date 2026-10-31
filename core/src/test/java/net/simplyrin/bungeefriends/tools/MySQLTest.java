@@ -198,6 +198,31 @@ public class MySQLTest {
 	}
 
 	@Test
+	public void privateDisplayPrefixIsPerViewerAndDoesNotOverwriteNotesOrGlobalPrefix() throws Exception {
+		String database = "private_display_prefix_" + UUID.randomUUID().toString().replace("-", "");
+		UUID first = UUID.fromString(A), second = UUID.fromString(B), target = UUID.fromString(C);
+		try (Connection db = open(database)) {
+			MySQL.Editor editor = new MySQL(db).connect();
+			editor.set("Player." + C + ".Prefix", "&6[VIP]");
+			editor.setFriendPrefix(first, target, "Private note");
+			editor.setFriendDisplayPrefix(first, target, "&a[Best]");
+			editor.setFriendDisplayPrefix(second, target, "&b[Guild]");
+		}
+		try (Connection db = open(database)) {
+			MySQL.Editor editor = new MySQL(db).connect();
+			assertEquals("&a[Best]", editor.getFriendDisplayPrefix(first, target));
+			assertEquals("&b[Guild]", editor.getFriendDisplayPrefix(second, target));
+			assertEquals("", editor.getFriendDisplayPrefix(target, first));
+			assertEquals("Private note", editor.getFriendPrefix(first, target));
+			assertEquals("&6[VIP]", editor.get("Player." + C + ".Prefix"));
+			editor.clearFriendDisplayPrefix(first, target);
+			assertEquals("", editor.getFriendDisplayPrefix(first, target));
+			assertEquals("&b[Guild]", editor.getFriendDisplayPrefix(second, target));
+			assertEquals("Private note", editor.getFriendPrefix(first, target));
+		}
+	}
+
+	@Test
 	public void partyInvitationTimeSurvivesRestart() throws Exception {
 		String database = "party_request_" + UUID.randomUUID().toString().replace("-", "");
 		try (Connection db = open(database)) {

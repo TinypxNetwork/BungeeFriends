@@ -36,7 +36,9 @@ public class LanguageResourcesTest {
 						"Status.ActionBar.AppearOffline", "Warp.Blocked", "Warp.No-Server",
 						"Warp.Confirm",
 						"Requests.Entry", "Note.Usage", "Note.Description.Usage", "Note.Description.TooLong",
-						"Prefix.TooLong", "Help.Note-Description",
+						"Prefix.TooLong", "Prefix.MustBeFriends", "Prefix.Unset", "Prefix.Cleared",
+						"Console-Prefix.Usage", "Console-Prefix.To", "Help.Prefix", "Help.Console-Prefix",
+						"Help.Note-Description",
 						"Party-Setting.Usage", "Party-Private.No-Permission")) {
 					assertFalse(language + ": " + key, config.getString(key).isEmpty());
 				}
@@ -62,6 +64,20 @@ public class LanguageResourcesTest {
 			if (value instanceof Configuration) collectKeys((Configuration) value, path + ".", keys);
 			else keys.add(path);
 		}
+	}
+
+	@Test
+	public void oldBundledGlobalPrefixWordingFallsBackToPrivateWording() {
+		Configuration selected = new Configuration();
+		Configuration bundled = new Configuration();
+		selected.set("Prefix.Usage", "&cUsage: /friend prefix <player> <prefix>");
+		selected.set("Help.Prefix", "&e/friend prefix <玩家> <前缀> &7- &b设置玩家的显示前缀（管理员命令）");
+		bundled.set("Prefix.Usage", "private usage");
+		bundled.set("Help.Prefix", "private help");
+		assertEquals("private usage", LanguageManager.resolveMessage(selected, bundled, bundled, "Prefix.Usage"));
+		assertEquals("private help", LanguageManager.resolveMessage(selected, bundled, bundled, "Help.Prefix"));
+		selected.set("Prefix.Usage", "custom wording");
+		assertEquals("custom wording", LanguageManager.resolveMessage(selected, bundled, bundled, "Prefix.Usage"));
 	}
 
 	@Test

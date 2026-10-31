@@ -85,14 +85,14 @@ public class TellCommand extends Command implements TabExecutor {
 
 			if (!(myFriends.isFriend(targetFriends.getUniqueId()) || player.hasPermission(Permissions.ADMIN)
 					|| player.hasPermission(Permissions.TELL_BYPASS))) {
-				this.plugin.infoFramed(player, langUtils.format("Tell-Command.MustBeFriends", "targetDisplayName", targetFriends.getDisplayName()),
+				this.plugin.infoFramed(player, langUtils.format("Tell-Command.MustBeFriends", "targetDisplayName", targetFriends.getDisplayNameFor(player.getUniqueId())),
 						MessageFrame.MessageId.TELL_MUST_BE_FRIENDS);
 				return;
 			}
 
 			if (targetFriends.getPlayer() == null || (this.plugin.getBoolean("Plugin.Enable-Status")
 					&& this.plugin.getStatusManager().getStatus(target) == net.simplyrin.bungeefriends.utils.StatusManager.Status.APPEAR_OFFLINE)) {
-				this.plugin.infoFramed(player, langUtils.format("Tell-Command.Offline", "targetDisplayName", targetFriends.getDisplayName()),
+				this.plugin.infoFramed(player, langUtils.format("Tell-Command.Offline", "targetDisplayName", targetFriends.getDisplayNameFor(player.getUniqueId())),
 						MessageFrame.MessageId.TELL_OFFLINE);
 				return;
 			}
@@ -104,8 +104,8 @@ public class TellCommand extends Command implements TabExecutor {
 				}
 				message = message.trim();
 
-				this.plugin.info(player, langUtils.format("Tell-Command.YourSelf", "targetDisplayName", targetFriends.getDisplayName(), "message", message));
-				this.plugin.info(targetFriends.getPlayer(), targetLangUtils.format("Tell-Command.Target", "displayName", myFriends.getDisplayName(), "message", message));
+				this.plugin.info(player, langUtils.format("Tell-Command.YourSelf", "targetDisplayName", targetFriends.getDisplayNameFor(player.getUniqueId()), "message", message));
+				this.plugin.info(targetFriends.getPlayer(), targetLangUtils.format("Tell-Command.Target", "displayName", myFriends.getDisplayNameFor(targetFriends.getUniqueId()), "message", message));
 
 				ReplyTargetUtils.recordConversation(this.plugin.getReplyTargetMap(), player.getUniqueId(), targetFriends.getUniqueId());
 				return;

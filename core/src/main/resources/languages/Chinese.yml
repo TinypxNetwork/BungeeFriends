@@ -142,9 +142,17 @@ Force-Add:
   YourSelf: "&a你现在与 %targetDisplayName% &a成为了好友 &c&l[强制添加]"
   Target: "&a你现在与 %displayName% &a成为了好友 &c&l[强制添加]"
 Prefix:
-  Usage: "&c用法: /friend prefix <玩家> <前缀>"
-  Current: "&e%targetDisplayName% &e的前缀是 '%prefix%&e'"
-  To: "&e已将 %targetDisplayName% &e的前缀设置为 '%prefix%&e'"
+  Usage: "&c用法: /friend prefix <好友> [前缀|reset]"
+  MustBeFriends: "&c该玩家不在你的好友列表中。"
+  Unset: "&e你还没有为 %targetDisplayName% &e设置私人前缀。"
+  Current: "&e你为 %targetDisplayName% &e设置的私人前缀是 '%prefix%&e'"
+  To: "&e你为 %targetDisplayName% &e设置的私人前缀已改为 '%prefix%&e'"
+  Cleared: "&a已清除 %targetDisplayName% &a的私人前缀。"
+  Invalid: "&c前缀不能为空，也不能包含控制字符。"
+  TooLong: "&c前缀不能超过 %maxLength% 个字符。"
+Console-Prefix:
+  Usage: "&c用法: /friendconsole prefix <玩家> <前缀>"
+  To: "&e已将 %targetDisplayName% &e的全局后备前缀设置为 '%prefix%&e'"
   TooLong: "&c前缀不能超过 %maxLength% 个字符。"
 Nickname:
   Usage: "&cUsage: /friend nickname <friend> [nickname]"
@@ -240,7 +248,8 @@ Help:
   List: "&e/friend list &7- &b列出你的好友"
   Ignore: "&e/friend ignore &7- &b管理屏蔽列表"
   Force-Add: "&e/friend force-add <玩家> &7- &b强制添加玩家为好友"
-  Prefix: "&e/friend prefix <玩家> <前缀> &7- &b设置玩家的显示前缀（管理员命令）"
+  Prefix: "&e/friend prefix <好友> [前缀|reset] &7- &b设置仅自己可见的好友前缀"
+  Console-Prefix: "&e/friend prefix <玩家> <前缀> &7- &b设置全局后备前缀"
   Toggle: "&e/friend toggle &7- &b切换好友请求接收状态"
   Reload: "&e/friend reload &7- &bReload the config file."
 #Tell Command

@@ -92,6 +92,9 @@ public class MySQL {
 			st.executeUpdate("CREATE TABLE IF NOT EXISTS bungeefriends_friend_nickname (viewer_uuid varchar(36) NOT NULL, "
 					+ "target_uuid varchar(36) NOT NULL, nickname varchar(255) NOT NULL, "
 					+ "created_at timestamp NULL DEFAULT CURRENT_TIMESTAMP, PRIMARY KEY (viewer_uuid, target_uuid))");
+			st.executeUpdate("CREATE TABLE IF NOT EXISTS bungeefriends_friend_display_prefix (viewer_uuid varchar(36) NOT NULL, "
+					+ "target_uuid varchar(36) NOT NULL, prefix varchar(255) NOT NULL, "
+					+ "PRIMARY KEY (viewer_uuid, target_uuid))");
 		}
 		ensureIndex(db, DATA, "idx_bungeefriends_data_name", "name");
 		ensureColumn(db, DATA, "status", "varchar(32)");
@@ -376,6 +379,41 @@ public class MySQL {
 
 		public synchronized void clearAllFriendPrefixes(UUID viewer) {
 			deletePrefix(viewer, null);
+		}
+
+		public synchronized String getFriendDisplayPrefix(UUID viewer, UUID target) {
+			return relationValue("SELECT prefix FROM bungeefriends_friend_display_prefix WHERE viewer_uuid = ? AND target_uuid = ?",
+					viewer, target);
+		}
+
+		public synchronized void setFriendDisplayPrefix(UUID viewer, UUID target, String prefix) {
+			try {
+				ensureConnected();
+				try (PreparedStatement ps = connection.prepareStatement("INSERT INTO bungeefriends_friend_display_prefix"
+						+ " (viewer_uuid, target_uuid, prefix) VALUES (?, ?, ?)"
+						+ " ON DUPLICATE KEY UPDATE prefix = VALUES(prefix)")) {
+					ps.setString(1, viewer.toString());
+					ps.setString(2, target.toString());
+					ps.setString(3, prefix);
+					ps.executeUpdate();
+				}
+			} catch (SQLException e) {
+				throw failure("friend display prefix", viewer + "/" + target, e);
+			}
+		}
+
+		public synchronized void clearFriendDisplayPrefix(UUID viewer, UUID target) {
+			try {
+				ensureConnected();
+				try (PreparedStatement ps = connection.prepareStatement("DELETE FROM bungeefriends_friend_display_prefix"
+						+ " WHERE viewer_uuid = ? AND target_uuid = ?")) {
+					ps.setString(1, viewer.toString());
+					ps.setString(2, target.toString());
+					ps.executeUpdate();
+				}
+			} catch (SQLException e) {
+				throw failure("friend display prefix removal", viewer + "/" + target, e);
+			}
 		}
 
 		public synchronized String getFriendNickname(UUID viewer, UUID target) {

@@ -454,6 +454,29 @@ public class Main extends Plugin {
 		}
 	}
 
+	public String getFriendDisplayPrefix(UUID viewer, UUID target) {
+		if (this.isEnabledMySQL) return this.mySQLManager.getEditor().getFriendDisplayPrefix(viewer, target);
+		synchronized (this.dataManager) {
+			return this.dataManager.getConfig().getString("Player." + viewer + ".FriendDisplayPrefix." + target, "");
+		}
+	}
+
+	public void setFriendDisplayPrefix(UUID viewer, UUID target, String prefix) {
+		if (this.isEnabledMySQL) this.mySQLManager.getEditor().setFriendDisplayPrefix(viewer, target, prefix);
+		else synchronized (this.dataManager) {
+			this.dataManager.getConfig().set("Player." + viewer + ".FriendDisplayPrefix." + target, prefix);
+			this.dataManager.save();
+		}
+	}
+
+	public void clearFriendDisplayPrefix(UUID viewer, UUID target) {
+		if (this.isEnabledMySQL) this.mySQLManager.getEditor().clearFriendDisplayPrefix(viewer, target);
+		else synchronized (this.dataManager) {
+			this.dataManager.getConfig().set("Player." + viewer + ".FriendDisplayPrefix." + target, null);
+			this.dataManager.save();
+		}
+	}
+
 	public String getFriendNickname(UUID viewer, UUID target) {
 		if (this.isEnabledMySQL) return this.mySQLManager.getEditor().getFriendNickname(viewer, target);
 		synchronized (this.dataManager) {
@@ -519,6 +542,8 @@ public class Main extends Plugin {
 	}
 
 	public void clearFriendPersonalization(UUID first, UUID second) {
+		this.clearFriendDisplayPrefix(first, second);
+		this.clearFriendDisplayPrefix(second, first);
 		this.clearFriendNickname(first, second);
 		this.clearFriendNickname(second, first);
 		this.setBestFriend(first, second, false);
