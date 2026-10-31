@@ -16,7 +16,7 @@ import net.simplyrin.bungeefriends.messages.MessageFrame;
 import net.simplyrin.bungeefriends.messages.Messages;
 import net.simplyrin.bungeefriends.messages.Permissions;
 import net.simplyrin.bungeefriends.utils.FriendManager.FriendUtils;
-import net.simplyrin.bungeefriends.utils.LanguageManager.LanguageUtils;
+import net.simplyrin.bungeefriends.messages.MessageService;
 
 /**
  * Created by SimplyRin on 2018/07/03.
@@ -50,15 +50,15 @@ public class EventListener implements Listener {
 			if (!player.equals(target)) {
 				if (!hidden && this.plugin.areFriendNotificationsEnabled(target.getUniqueId())
 						&& myFriends.getFriends().contains(target.getUniqueId().toString())) {
-					LanguageUtils targetLangUtils = this.plugin.getLanguageManager().getPlayer(target);
-					this.plugin.infoFramed(target, targetLangUtils.format("Friends.Join", "displayName", myFriends.getDisplayNameFor(target.getUniqueId())), MessageFrame.MessageId.FRIEND_JOINED);
+					MessageService targetMessages = this.plugin.getMessageService();
+					this.plugin.infoFramed(target, targetMessages.format("Friends.Join", "displayName", myFriends.getDisplayNameFor(target.getUniqueId())), MessageFrame.MessageId.FRIEND_JOINED);
 				}
 			}
 		}
 		for (UUID requester : this.plugin.getPendingFriendRequesters(player.getUniqueId())) {
 			FriendUtils requesterFriends = this.plugin.getFriendManager().getPlayer(requester);
 			String createdAt = this.plugin.getFriendRequestCreatedAt(requester, player.getUniqueId());
-				this.plugin.infoFramed(player, this.plugin.getLanguageManager().getPlayer(player).format("Requests.Entry",
+				this.plugin.infoFramed(player, this.plugin.getMessageService().format("Requests.Entry",
 					"name", requesterFriends.getDisplayNameFor(player.getUniqueId()),
 					"time", createdAt == null || createdAt.isEmpty() ? "?" : createdAt), MessageFrame.MessageId.FRIEND_REQUEST_REMINDER);
 		}
@@ -79,8 +79,8 @@ public class EventListener implements Listener {
 			if (!player.equals(target)) {
 				if (!hidden && this.plugin.areFriendNotificationsEnabled(target.getUniqueId())
 						&& myFriends.getFriends().contains(target.getUniqueId().toString())) {
-					LanguageUtils targetLangUtils = this.plugin.getLanguageManager().getPlayer(target);
-					this.plugin.infoFramed(target, targetLangUtils.format("Friends.Quit", "displayName", myFriends.getDisplayNameFor(target.getUniqueId())), MessageFrame.MessageId.FRIEND_QUIT);
+					MessageService targetMessages = this.plugin.getMessageService();
+					this.plugin.infoFramed(target, targetMessages.format("Friends.Quit", "displayName", myFriends.getDisplayNameFor(target.getUniqueId())), MessageFrame.MessageId.FRIEND_QUIT);
 				}
 			}
 		}
@@ -113,7 +113,7 @@ public class EventListener implements Listener {
 					: !player.hasPermission(Permissions.STAFF_CHAT) && !player.hasPermission(Permissions.ADMIN)) {
 				event.setCancelled(true);
 				this.plugin.getChatCommand().getChannels().remove(player.getUniqueId());
-				this.plugin.infoFramed(player, this.plugin.getLanguageManager().getPlayer(player).getString("Chat.No-Permission"), MessageFrame.MessageId.CHAT_NO_PERMISSION);
+				this.plugin.infoFramed(player, this.plugin.getMessageService().getString("Chat.No-Permission"), MessageFrame.MessageId.CHAT_NO_PERMISSION);
 				return;
 			}
 			event.setCancelled(true);
@@ -122,9 +122,9 @@ public class EventListener implements Listener {
 			for (ProxiedPlayer oPlayer : this.plugin.getProxy().getPlayers()) {
 				if (channel == Channel.ADMIN ? oPlayer.hasPermission(Permissions.ADMIN)
 						: oPlayer.hasPermission(Permissions.STAFF_CHAT) || oPlayer.hasPermission(Permissions.ADMIN)) {
-					LanguageUtils langUtils = this.plugin.getLanguageManager().getPlayer(oPlayer);
+					MessageService messages = this.plugin.getMessageService();
 
-					String prefix = langUtils.getString(channel == Channel.ADMIN ? "Chat.Channels.Admin" : "Chat.Channels.Staff");
+					String prefix = messages.getString(channel == Channel.ADMIN ? "Chat.Channels.Admin" : "Chat.Channels.Staff");
 					this.plugin.info(oPlayer, prefix + " > " + myFriends.getDisplayName() + "&f: " + event.getMessage());
 				}
 			}
@@ -160,9 +160,9 @@ public class EventListener implements Listener {
 			for (String friends : myFriends.getFriends()) {
 				if (this.plugin.getBoolean("Plugin.Enable-Server-Switch-Notifier")
 						&& this.plugin.areFriendNotificationsEnabled(UUID.fromString(friends))) {
-					LanguageUtils targetLangUtils = this.plugin.getLanguageManager().getPlayer(friends);
+					MessageService targetMessages = this.plugin.getMessageService();
 
-					String message = targetLangUtils.format("Friends.Server-Move",
+					String message = targetMessages.format("Friends.Server-Move",
 						"displayName", myFriends.getDisplayNameFor(UUID.fromString(friends)), "server", server);
 
 					this.plugin.infoFramed(UUID.fromString(friends), message, MessageFrame.MessageId.FRIEND_SERVER_MOVE);

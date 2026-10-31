@@ -17,7 +17,7 @@ import net.md_5.bungee.api.connection.ProxiedPlayer;
 import net.md_5.bungee.config.Configuration;
 import net.simplyrin.bungeefriends.Main;
 import net.simplyrin.bungeefriends.messages.MessageFrame;
-import net.simplyrin.bungeefriends.utils.LanguageManager.LanguageUtils;
+import net.simplyrin.bungeefriends.messages.MessageService;
 
 /** Ordered, translated lines for outputs assembled from several messages. */
 public final class MessageOrder {
@@ -40,10 +40,10 @@ public final class MessageOrder {
 		return BLOCKS.getOrDefault(name, Collections.emptySet());
 	}
 
-	public static List<String> resolve(Configuration selected, Configuration bundled, Configuration english,
+	public static List<String> resolve(Configuration selected, Configuration bundled,
 			String name, Consumer<String> warning) {
 		String path = "Message-Order." + name;
-		for (Configuration source : new Configuration[] {selected, bundled, english}) {
+		for (Configuration source : new Configuration[] {selected, bundled}) {
 			if (source == null || !source.contains(path)) continue;
 			Object raw = source.get(path);
 			if (!(raw instanceof List)) {
@@ -56,7 +56,7 @@ public final class MessageOrder {
 				if (!(item instanceof String) || ((String) item).trim().isEmpty()) { valid = false; break; }
 				String key = ((String) item).trim();
 				if (key.startsWith("@")) valid = BLANK.equals(key) || blocksFor(name).contains(key);
-				else valid = isMessageKey(selected, key) || isMessageKey(bundled, key) || isMessageKey(english, key);
+				else valid = isMessageKey(selected, key) || isMessageKey(bundled, key);
 				if (!valid) break;
 				order.add(key);
 			}
@@ -96,18 +96,18 @@ public final class MessageOrder {
 		return result;
 	}
 
-	public static void sendPlayer(Main plugin, ProxiedPlayer player, LanguageUtils language, String name,
+	public static void sendPlayer(Main plugin, ProxiedPlayer player, MessageService messages, String name,
 			MessageFrame.MessageId frame, Map<String, ?> values, Map<String, Block> blocks, Set<String> hidden) {
-		sendPlayer(plugin, player, language, name, frame, null, values, null, blocks, hidden);
+		sendPlayer(plugin, player, messages, name, frame, null, values, null, blocks, hidden);
 	}
 
-	public static void sendPlayer(Main plugin, ProxiedPlayer player, LanguageUtils language, String name,
+	public static void sendPlayer(Main plugin, ProxiedPlayer player, MessageService messages, String name,
 			MessageFrame.MessageId frame, MessageFrame.MessageId legacyFrame, Map<String, ?> values,
 			Map<String, String> replacements, Map<String, Block> blocks, Set<String> hidden) {
 		if (player == null) return;
 		List<Object> output = new ArrayList<>();
 		List<Boolean> prefixes = new ArrayList<>();
-		for (String key : visible(language.getOrder(name), hidden)) {
+		for (String key : visible(messages.getOrder(name), hidden)) {
 			if (BLANK.equals(key)) {
 				output.add(BLANK_LINE);
 				prefixes.add(false);
@@ -124,7 +124,7 @@ public final class MessageOrder {
 					prefixes.add(block.prefixed);
 				}
 			} else {
-				String text = replacements != null && replacements.containsKey(key) ? replacements.get(key) : language.format(key, values);
+				String text = replacements != null && replacements.containsKey(key) ? replacements.get(key) : messages.format(key, values);
 				if (MessageBuilder.splitLines(text).isEmpty()) continue;
 				output.add(text);
 				prefixes.add(true);
@@ -149,16 +149,16 @@ public final class MessageOrder {
 		plugin.infoFrame(player, frame, legacyFrame);
 	}
 
-	public static void sendConsole(Main plugin, LanguageUtils language, String name, MessageFrame.MessageId frame,
+	public static void sendConsole(Main plugin, MessageService messages, String name, MessageFrame.MessageId frame,
 			Map<String, String> replacements, UnaryOperator<String> transform) {
 		List<Object> output = new ArrayList<>();
-		for (String key : language.getOrder(name)) {
+		for (String key : messages.getOrder(name)) {
 			if (BLANK.equals(key)) {
 				output.add(BLANK_LINE);
 				continue;
 			}
 			if (key.startsWith("@")) continue;
-			String line = replacements != null && replacements.containsKey(key) ? replacements.get(key) : language.getString(key);
+			String line = replacements != null && replacements.containsKey(key) ? replacements.get(key) : messages.getString(key);
 			line = transform == null ? line : transform.apply(line);
 			if (line != null && !line.isEmpty()) output.add(line);
 		}

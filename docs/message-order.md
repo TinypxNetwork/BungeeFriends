@@ -1,10 +1,15 @@
-# Message order in language files
+# Message order in messages.yml
 
 This guide is copied to `Message-Order-Guide.md` in the plugin folder at startup.
 That generated copy is replaced on each start.
 
-Composite outputs use the `Message-Order` section of each language file. Each
-item is a full language key. Move items to reorder lines, remove an item to hide
+Edit `plugins/BungeeFriends/messages.yml` and run `/friend reload all`
+(or `/friendconsole reload all` in the console) to apply changes.
+`reload config` does not reload messages. Old `Language/` files are ignored;
+copy any custom strings and orders into `messages.yml` manually.
+
+Composite outputs use the `Message-Order` section of `messages.yml`. Each
+item is a full message key. Move items to reorder lines, remove an item to hide
 it, or add a new message key elsewhere in the same file and reference it here.
 Repeated keys print repeatedly. An empty list suppresses the whole output,
 including its hyphen border.
@@ -34,12 +39,12 @@ Custom:
 The available order names are `Friend-Help`, `Party-Help`,
 `Party-Setting-Help`, `Console-Help`, `Block-Help`, `Friend-List`,
 `Friend-Legacy-List`, `Party-List`, `Block-List`, `Ignore-List`,
-`Friend-Requests`, `Friend-Language`, `Console-Language`, `Reply-Usage`,
+`Friend-Requests`, `Reply-Usage`,
 `Block-Unknown`, `Friend-Request-Received`, and `Party-Invite-Received`.
 
 `@blank` inserts one blank line in any output, including console output. Other
 items starting with `@` are generated blocks. They are moved as one unit; their
-text comes from these existing language keys:
+text comes from these existing message keys:
 
 | Block | Output | Edit these keys |
 | --- | --- | --- |
@@ -70,7 +75,7 @@ placed. Party list keys and custom keys can use `%size%`, `%leader%`,
 `%moderators%`, and `%members%`. Paginated list keys can use `%size%`,
 `%currentPage%`, and `%maxPage%`; request and ignore lists provide `%size%`.
 
-Existing language files without `Message-Order` use the bundled order while
-keeping their translated message strings. Invalid keys or block names log a
+Message files without `Message-Order` use the bundled order while
+keeping their custom message strings. Invalid keys or block names log a
 warning and use the bundled order. `hyphen.yml` still controls the single pair
 of separators around each output. Existing per-line prefix behavior is kept.

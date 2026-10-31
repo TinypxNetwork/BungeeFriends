@@ -9,8 +9,8 @@ package net.simplyrin.bungeefriends.messages;
  */
 public class Messages {
 
-	public static final String INGAME_ONLY = "&cThis command is available only in the game.";
-	public static final String CONSOLE_ONLY = "&cThis command is only available from the console.";
+	public static final String INGAME_ONLY = "In-Game-Only";
+	public static final String CONSOLE_ONLY = "Console-Only";
 	public static final String NO_PERMISSION = "No-Permission";
 
 	public static final String HYPHEN = "Hyphen";

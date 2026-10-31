@@ -14,7 +14,7 @@ import net.simplyrin.bungeefriends.exceptions.parties.NotInvitedException;
 import net.simplyrin.bungeefriends.exceptions.parties.NotJoinedException;
 import net.simplyrin.bungeefriends.messages.MessageFrame;
 import net.simplyrin.bungeefriends.utils.FriendManager.FriendUtils;
-import net.simplyrin.bungeefriends.utils.LanguageManager.LanguageUtils;
+import net.simplyrin.bungeefriends.messages.MessageService;
 
 /**
  * Created by SimplyRin on 2018/07/31.
@@ -129,18 +129,18 @@ public class PartyManager {
 			if (plugin.getBoolean("Parties." + myParties.uuid + ".Mute")
 					&& !player.getUniqueId().equals(myParties.uuid)
 					&& !myParties.isPartyModerator(player.getUniqueId())) {
-				plugin.infoFramed(player, plugin.getLanguageManager().getPlayer(player).getString("Party-Mute.Send-Denied"),
+				plugin.infoFramed(player, plugin.getMessageService().getString("Party-Mute.Send-Denied"),
 						MessageFrame.MessageId.PARTY_MUTE_DENIED);
 				return;
 			}
 
-			LanguageUtils langUtils = plugin.getLanguageManager().getPlayer(this.uuid);
-			plugin.info(myParties.getUniqueId(), langUtils.getString("Chat.Channels.Party") + " > " + myFriends.getDisplayName() + "&f: " + text);
+			MessageService messages = plugin.getMessageService();
+			plugin.info(myParties.getUniqueId(), messages.getString("Chat.Channels.Party") + " > " + myFriends.getDisplayName() + "&f: " + text);
 
 			for (String uniqueId : myParties.getParties()) {
 				PartyUtils member = plugin.getPartyManager().getPlayer(uniqueId);
-				LanguageUtils targetLangUtils = plugin.getLanguageManager().getPlayer(member.getUniqueId());
-				plugin.info(member.getPlayer(), targetLangUtils.getString("Chat.Channels.Party") + " > " + myFriends.getDisplayName() + "&f: " + text);
+				MessageService targetMessages = plugin.getMessageService();
+				plugin.info(member.getPlayer(), targetMessages.getString("Chat.Channels.Party") + " > " + myFriends.getDisplayName() + "&f: " + text);
 			}
 		}
 

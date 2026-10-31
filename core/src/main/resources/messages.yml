@@ -1,13 +1,7 @@
----
-#Translator: @SimplyRin_
-#Language: English
-Language: Chinese
-
-#Please input the language of your country.
-#For example, in the case of Japanese, it is 日本語.
-#in the case of Chinese, it is 中文.
-DisplayLanguage: 简体中文
+# BungeeFriends 中文消息。通过 /friend reload all 重载。
+# 旧 Language/ 目录不会自动导入；请手工迁移自定义文案。
 In-Game-Only: "&c该指令仅在游戏中可用！"
+Console-Only: "&c该指令仅能在控制台中使用！"
 No-Permission: "&c你没有权限使用该指令！"
 Hyphen: '&9&m----------------------------------------------------'
 Duration-Units:
@@ -90,10 +84,10 @@ List:
     Busy: "&e%targetDisplayName% &c忙碌 &7- &e%server%"
     AppearOffline: "&e%targetDisplayName% &7隐身"
   Offline: "&e%targetDisplayName% &c此时离线"
-  Hover-Online: "&e好友: %targetDisplayName%\n&7IGN: &f%targetName%\n&7状态: &a%status%\n&7服务器: &f%server%\n&7添加时间: &f%friendSince%\n&7最后上线: &f%lastOnline%\n&7距今: &f%lastOnlineAgo%"
-  Hover-Online-With-Note: "&e好友: %targetDisplayName%\n&7IGN: &f%targetName%\n&7注释: &f%note%\n&7状态: &a%status%\n&7服务器: &f%server%\n&7添加时间: &f%friendSince%\n&7最后上线: &f%lastOnline%\n&7距今: &f%lastOnlineAgo%"
-  Hover-Offline: "&e好友: %targetDisplayName%\n&7IGN: &f%targetName%\n&7状态: &c离线\n&7UUID: &f%targetUUID%\n&7添加时间: &f%friendSince%\n&7最后上线: &f%lastOnline%\n&7距今: &f%lastOnlineAgo%"
-  Hover-Offline-With-Note: "&e好友: %targetDisplayName%\n&7IGN: &f%targetName%\n&7注释: &f%note%\n&7状态: &c离线\n&7UUID: &f%targetUUID%\n&7添加时间: &f%friendSince%\n&7最后上线: &f%lastOnline%\n&7距今: &f%lastOnlineAgo%"
+  Hover-Online: "&e好友: %targetDisplayName%\n&7游戏名: &f%targetName%\n&7状态: &a%status%\n&7服务器: &f%server%\n&7添加时间: &f%friendSince%\n&7最后上线: &f%lastOnline%\n&7距今: &f%lastOnlineAgo%"
+  Hover-Online-With-Note: "&e好友: %targetDisplayName%\n&7游戏名: &f%targetName%\n&7注释: &f%note%\n&7状态: &a%status%\n&7服务器: &f%server%\n&7添加时间: &f%friendSince%\n&7最后上线: &f%lastOnline%\n&7距今: &f%lastOnlineAgo%"
+  Hover-Offline: "&e好友: %targetDisplayName%\n&7游戏名: &f%targetName%\n&7状态: &c离线\n&7UUID: &f%targetUUID%\n&7添加时间: &f%friendSince%\n&7最后上线: &f%lastOnline%\n&7距今: &f%lastOnlineAgo%"
+  Hover-Offline-With-Note: "&e好友: %targetDisplayName%\n&7游戏名: &f%targetName%\n&7注释: &f%note%\n&7状态: &c离线\n&7UUID: &f%targetUUID%\n&7添加时间: &f%friendSince%\n&7最后上线: &f%lastOnline%\n&7距今: &f%lastOnlineAgo%"
   Unknown: "未知"
   Now: "当前在线"
   None: "暂无其他成员"
@@ -110,10 +104,6 @@ List:
   Party-Leader: "&e队长: %leader%"
   Party-Moderators: "&e队伍管理员: %moderators%"
   Party-Members: "&e队员: %members%"
-Lang:
-  Usage: "&c用法: /friend lang <语言>"
-  Available: "&b可用语言:"
-  Update: "&a当前语言: &e%lang%"
 Ignore:
   List-Entry: "&e- %targetDisplayName%"
   Usage:
@@ -155,19 +145,19 @@ Console-Prefix:
   To: "&e已将 %targetDisplayName% &e的全局后备前缀设置为 '%prefix%&e'"
   TooLong: "&c前缀不能超过 %maxLength% 个字符。"
 Nickname:
-  Usage: "&cUsage: /friend nickname <friend> [nickname]"
-  MustBeFriends: "&cThat player is not on your friends list."
-  TooLong: "&cThe nickname must be at most %maxLength% characters and contain no line breaks."
-  Set: "&a%targetDisplayName% &anow has the nickname %nickname%!"
-  Cleared: "&a%targetDisplayName% &ano longer has a nickname!"
+  Usage: "&c用法: /friend nickname <好友> [昵称]"
+  MustBeFriends: "&c该玩家不在你的好友列表中。"
+  TooLong: "&c昵称不能超过 %maxLength% 个字符，也不能包含换行。"
+  Set: "&a已将 %targetDisplayName% &a的昵称设为 %nickname%！"
+  Cleared: "&a已清除 %targetDisplayName% &a的昵称。"
 Best:
-  Usage: "&cUsage: /friend best <friend>"
-  MustBeFriends: "&cThat player is not on your friends list."
-  Enabled: "&a%targetDisplayName% &ais now a best friend!"
-  Disabled: "&a%targetDisplayName% &ais no longer a best friend!"
+  Usage: "&c用法: /friend best <好友>"
+  MustBeFriends: "&c该玩家不在你的好友列表中。"
+  Enabled: "&a已将 %targetDisplayName% &a设为特别好友！"
+  Disabled: "&a已取消 %targetDisplayName% &a的特别好友标记。"
 Notifications:
-  Enabled: "&aEnabled friend join/leave notifications!"
-  Disabled: "&cDisabled friend join/leave notifications!"
+  Enabled: "&a已开启好友上线和离线通知！"
+  Disabled: "&c已关闭好友上线和离线通知！"
 Requests:
   Empty: "&7没有待处理的好友请求。"
   Entry: "&e%name% &7于 %time% 发送了好友请求"
@@ -198,13 +188,13 @@ Party-Mute:
   Restricted-Chat-Info: "&e现在只有组队管理员和队长可以在聊天中发言。"
   Send-Denied: "&c组队已被禁言！你无法在组队聊天中发送消息。"
 Party-AllInvite:
-  Enabled: "%displayName% &e启用了&aAll Invite"
-  Disabled: "%displayName% &e禁用了&cAll Invite"
+  Enabled: "%displayName% &e启用了&a所有成员可邀请"
+  Disabled: "%displayName% &e禁用了&c所有成员可邀请"
   No-Invite-Permission: "&c你无权邀请其他玩家。"
 Party-Private:
-  Enabled: "%displayName% &e启用了&aPrivate Game"
-  Disabled: "%displayName% &e禁用了&cPrivate Game"
-  No-Permission: "&c你没有权限切换Private Game模式。"
+  Enabled: "%displayName% &e启用了&a私人游戏"
+  Disabled: "%displayName% &e禁用了&c私人游戏"
+  No-Permission: "&c你没有权限切换私人游戏模式。"
 Party-Setting:
   Usage: "&c用法: /party setting <allinvite|mute|private>"
 Toggle:
@@ -225,18 +215,18 @@ Status-Command:
   Usage: "&c用法: /status <online|away|busy|appear offline>"
   Disabled: "&c状态功能当前已关闭。"
 Reload:
-  Usage: "&cUsage: /friend reload <all|config|lang>"
-  Config: "&aReloaded config.yml file."
-  Prefix: "&aReloaded prefix.yml file."
-  AliasCommand: "&aReconfigured alias command."
-  Lang: "&aReloaded language files."
+  Usage: "&c用法: /friend reload <all|config>"
+  Config: "&a已重载配置文件。"
+  Messages: "&a已重载消息文件。"
+  Messages-Failed: "&c消息文件加载失败，继续使用原消息；请检查控制台日志。"
+  Prefix: "&a已重载前缀配置文件。"
+  AliasCommand: "&a已更新命令别名。"
 Help:
-  Nickname: "&e/friend nickname <friend> [nickname] &7- &bSet a private friend nickname"
-  Best: "&e/friend best <friend> &7- &bToggle a best friend"
-  Notifications: "&e/friend notifications &7- &bToggle friend notifications"
+  Nickname: "&e/friend nickname <好友> [昵称] &7- &b设置私有好友昵称"
+  Best: "&e/friend best <好友> &7- &b切换特别好友标记"
+  Notifications: "&e/friend notifications &7- &b切换好友上线和离线通知"
   Command: "&e好友指令:"
   Help: "&e/friend help &7- &b显示此帮助"
-  Lang: "&e/friend lang <语言> &7- &b更改显示语言"
   Add: "&e/friend add <玩家> &7- &b添加玩家为好友"
   Requests: "&e/friend requests &7- &b查看待处理请求"
   Note: "&e/friend note &7- &b设置私有好友注释"
@@ -251,7 +241,7 @@ Help:
   Prefix: "&e/friend prefix <好友> [前缀|reset] &7- &b设置仅自己可见的好友前缀"
   Console-Prefix: "&e/friend prefix <玩家> <前缀> &7- &b设置全局后备前缀"
   Toggle: "&e/friend toggle &7- &b切换好友请求接收状态"
-  Reload: "&e/friend reload &7- &bReload the config file."
+  Reload: "&e/friend reload <all|config> &7- &b重载配置；all 同时重载消息"
 #Tell Command
 Tell-Command:
   Usage: "&c用法: /tell <玩家> <消息>"
@@ -293,20 +283,20 @@ Invite:
 Leave:
   You-Left: "&a你离开了组队！"
   Player-Left: "%displayName% &e离开了组队."
-  NeedDisband: "&cThe party leader needs to disband the party！"
+  NeedDisband: "&c队长需要使用 /party disband 解散组队！"
 Remove-Party:  #and Kick
   Usage: "&c无效指令！ 用法: '/party remove <玩家>'"
   Member-Removed: "%targetDisplayName% &a已经从你的组队中踢出！"
   Me-Removed: "&e你被 %displayName% &e踢出了组队！"
 KickOffline:
-  AllOnline: "&cThere are no offline players to remove."
+  AllOnline: "&c没有需要移除的离线玩家。"
 Warp:
   Confirm: "&e队伍中有 %count% 名队员仍在游戏中（服务器：%servers%）。\n&e请在 &c%duration% 内再次输入 &b/p warp&e 来确认召集所有队员！"
   Disabled: "&c组队传送已关闭。"
   No-Server: "&c当前服务器不可用。"
   Blocked: "&c此服务器不允许组队传送。"
   Summon: "&e队长 %displayName% &e传送你到他所在的服务器."
-  Sending: "&aSending you to %server%&a."
+  Sending: "&a正在将你传送至 %server%&a。"
 Accept-Party:
   Usage: "&c无效指令！ 用法: '/party accept <玩家>'"
   You-Joined: "&a你加入了 %targetDisplayName%&a的组队！"
@@ -318,7 +308,7 @@ Disband:
   Must-Leader: "&c你必须成为队长才能使用此命令！"
   Disbanded: "%displayName% &e解散了组队！"
 Promote:
-  Usage: "&c无效指令！ '/party promote <player>'"
+  Usage: "&c用法: /party promote <玩家>"
   Promoted: "%displayName% &e将 %targetDisplayName% &e提升为队伍管理员！"
 Demote:
   Usage: "&c用法: /party demote <玩家>"
@@ -328,7 +318,7 @@ Transfer:
   Transferred: "%displayName% &e将队长转移给了 %targetDisplayName%！"
 Hijack:
   Failed: "&c无法接管该队伍。请先退出当前队伍。"
-  Usage: "&c无效指令！ /party hijack <player>"
+  Usage: "&c用法: /party hijack <玩家>"
   PlayerNotJoined: "&c该玩家没有组队."
   You: "&c你劫持了这个队伍."
   Other: "%displayName% &c劫持了你的队伍！"
@@ -344,7 +334,6 @@ Help-Party:
   Setting: "&e/party setting &7- &b更改组队设置"
   Command: "&a组队命令:"
   Help: "&e/party help &7- &b显示此帮助"
-  Lang: "&e/party lang &7- &b更改显示语言"
   Chat: "&e/party chat <消息> &7- &b发送组队消息"
   Invite: "&e/party invite <玩家> &7- &b邀请玩家加入你的组队"
   Leave: "&e/party leave &7- &b离开当前组队"
@@ -377,7 +366,6 @@ Message-Order:
   Friend-Help:
     - Help.Command
     - Help.Help
-    - Help.Lang
     - Help.Add
     - Help.Remove
     - Help.RemoveAll
@@ -418,7 +406,6 @@ Message-Order:
     - Help-Party-Setting.Mute
     - Help-Party-Setting.Private
   Console-Help:
-    - Help.Lang
     - Help.Prefix
     - Help.Reload
   Block-Help:
@@ -447,12 +434,6 @@ Message-Order:
   Friend-Requests:
     - Requests.Empty
     - '@entries'
-  Friend-Language:
-    - Lang.Usage
-    - Lang.Available
-  Console-Language:
-    - Lang.Usage
-    - Lang.Available
   Reply-Usage:
     - Reply-Command.Usage
     - Reply-Command.Target

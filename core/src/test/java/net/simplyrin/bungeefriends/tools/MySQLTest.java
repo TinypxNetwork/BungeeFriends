@@ -23,6 +23,41 @@ public class MySQLTest {
 	}
 
 	@Test
+	public void newDatabaseOmitsLanguageAndRejectsRemovedStorageKey() throws Exception {
+		try (Connection db = open("no_language_" + UUID.randomUUID().toString().replace("-", ""))) {
+			MySQL.Editor editor = new MySQL(db).connect();
+			try (java.sql.ResultSet columns = db.getMetaData().getColumns(null, null, "bungeefriends_data", "language")) {
+				assertTrue("New databases must not create a language column", !columns.next());
+			}
+			try {
+				editor.get("Player." + A + ".Language");
+				fail("Language preferences are no longer supported");
+			} catch (IllegalArgumentException expected) {
+				assertTrue(expected.getMessage().contains("Unknown storage key"));
+			}
+		}
+	}
+
+	@Test
+	public void reconnectKeepsExistingLanguageColumnAndValueUntouched() throws Exception {
+		try (Connection db = open("old_language_" + UUID.randomUUID().toString().replace("-", ""))) {
+			MySQL.Editor editor = new MySQL(db).connect();
+			editor.set("Player." + A + ".Name", "Alex");
+			try (Statement st = db.createStatement()) {
+				st.executeUpdate("ALTER TABLE bungeefriends_data ADD COLUMN language varchar(32)");
+				st.executeUpdate("UPDATE bungeefriends_data SET language = 'english'");
+			}
+			editor = new MySQL(db).connect();
+			editor.set("Player." + A + ".Name", "Updated");
+			try (Statement st = db.createStatement(); java.sql.ResultSet rows = st.executeQuery("SELECT name, language FROM bungeefriends_data")) {
+				assertTrue(rows.next());
+				assertEquals("Updated", rows.getString("name"));
+				assertEquals("english", rows.getString("language"));
+			}
+		}
+	}
+
+	@Test
 	public void fieldsAndRelationsSurviveRestart() throws Exception {
 		String database = "mapping_" + UUID.randomUUID().toString().replace("-", "");
 		try (Connection db = open(database)) {

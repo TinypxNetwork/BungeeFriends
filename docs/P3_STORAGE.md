@@ -7,7 +7,6 @@ MySQL 模式只使用修改版的多表结构，不导入旧 `main` 表或 YAML 
 | YAML 逻辑键 | MySQL 表 / 列 | 缺失值 |
 | --- | --- | --- |
 | `Player.<uuid>.Name` | `bungeefriends_data.name` | `""` |
-| `Player.<uuid>.Language` | `language` | `""` |
 | `Player.<uuid>.Prefix` | `prefix` | `""` |
 | `Player.<uuid>.CustomPrefix` | `custom_prefix` | `""` |
 | `Player.<uuid>.Status` | `status` | `""` |
@@ -28,6 +27,8 @@ MySQL 模式只使用修改版的多表结构，不导入旧 `main` 表或 YAML 
 | `Name.<小写名字>` / `UUID.<uuid>` | 由 `bungeefriends_data.name/uuid` 查询 | `""` |
 
 `Name` 和 `UUID` 在 MySQL 模式下由玩家名称派生。SQL `NULL` 与缺行对字符串调用者均表现为 `""`，字面字符串 `"null"` 保持原值。好友与组队请求都有时间戳；重启后读取时仍按有效期检查。初始化新玩家时 `Toggle` 由管理器设置为 `true`，并非缺失值默认 `true`。
+
+当前版本不再读写 `Player.<uuid>.Language`，新建 MySQL 表不包含 `language` 列。已有 YAML 字段和旧表中的列及其值保留；语言偏好不影响统一消息输出。
 
 ## 实现与验证
 

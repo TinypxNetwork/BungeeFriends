@@ -22,7 +22,7 @@ public class AllChatCommand extends Command {
 	public void execute(CommandSender sender, String[] args) {
 		ThreadPool.run(() -> {
 			if (!(sender instanceof ProxiedPlayer)) {
-				plugin.info(Messages.INGAME_ONLY);
+				plugin.info(plugin.getMessageService().getString(Messages.INGAME_ONLY));
 				return;
 			}
 			ProxiedPlayer player = (ProxiedPlayer) sender;
@@ -30,8 +30,8 @@ public class AllChatCommand extends Command {
 			if (chat == null) return;
 			if (args.length == 0 || (args.length == 1 && args[0].equalsIgnoreCase("ac"))) {
 				chat.getChannels().remove(player.getUniqueId());
-				plugin.infoFramed(player, plugin.getLanguageManager().getPlayer(player).format("Chat.Update", "channel",
-						plugin.getLanguageManager().getPlayer(player).getString("Chat.Channels.All")), MessageFrame.MessageId.CHAT_UPDATED,
+				plugin.infoFramed(player, plugin.getMessageService().format("Chat.Update", "channel",
+						plugin.getMessageService().getString("Chat.Channels.All")), MessageFrame.MessageId.CHAT_UPDATED,
 						MessageFrame.MessageId.CHAT_COMMAND_MESSAGES);
 				return;
 			}

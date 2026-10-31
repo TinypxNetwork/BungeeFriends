@@ -1,6 +1,5 @@
 Plugin:
   Prefix: '&7[&cFriends&7] &r'
-  Default-Language: english
   Enable-Aliases:
     /msg: true
     /tell: true

@@ -19,7 +19,7 @@ import net.simplyrin.bungeefriends.messages.MessageFrame;
 import net.simplyrin.bungeefriends.messages.Messages;
 import net.simplyrin.bungeefriends.tools.ThreadPool;
 import net.simplyrin.bungeefriends.utils.FriendManager.FriendUtils;
-import net.simplyrin.bungeefriends.utils.LanguageManager.LanguageUtils;
+import net.simplyrin.bungeefriends.messages.MessageService;
 import net.simplyrin.bungeefriends.utils.MessageOrder;
 import net.simplyrin.bungeefriends.utils.MessageFormatter;
 import net.simplyrin.bungeefriends.utils.PaginationMessage;
@@ -35,17 +35,17 @@ public class BlockCommand extends Command implements TabExecutor {
 	@Override
 	public void execute(CommandSender sender, String[] args) {
 		if (!(sender instanceof ProxiedPlayer)) {
-			sender.sendMessage(Messages.INGAME_ONLY);
+			sender.sendMessage(plugin.getMessageService().getString(Messages.INGAME_ONLY));
 			return;
 		}
 		ThreadPool.run(() -> run((ProxiedPlayer) sender, args));
 	}
 
 	private void run(ProxiedPlayer player, String[] args) {
-		LanguageUtils language = plugin.getLanguageManager().getPlayer(player);
+		MessageService messages = plugin.getMessageService();
 		FriendUtils friends = plugin.getFriendManager().getPlayer(player);
 		if (args.length == 0 || "help".equalsIgnoreCase(args[0])) {
-			MessageOrder.sendPlayer(plugin, player, language, "Block-Help", MessageFrame.MessageId.BLOCK_HELP,
+			MessageOrder.sendPlayer(plugin, player, messages, "Block-Help", MessageFrame.MessageId.BLOCK_HELP,
 					Collections.emptyMap(), null, Collections.emptySet());
 			return;
 		}
@@ -57,7 +57,7 @@ public class BlockCommand extends Command implements TabExecutor {
 			}
 			List<String> blocked = friends.getIgnoreList();
 			if (blocked.isEmpty()) {
-				plugin.infoFramed(player, language.getString("Ignore.Empty"), MessageFrame.MessageId.BLOCK_EMPTY);
+				plugin.infoFramed(player, messages.getString("Ignore.Empty"), MessageFrame.MessageId.BLOCK_EMPTY);
 				return;
 			}
 			int total = (blocked.size() + 7) / 8;
@@ -65,15 +65,15 @@ public class BlockCommand extends Command implements TabExecutor {
 			List<String> entries = new ArrayList<>();
 			for (int index = (page - 1) * 8; index < Math.min(page * 8, blocked.size()); index++) {
 				FriendUtils target = plugin.getFriendManager().getPlayer(UUID.fromString(blocked.get(index)));
-				entries.add(language.format("Block.List-Format",
+				entries.add(messages.format("Block.List-Format",
 						"index", index + 1,
 						"targetDisplayName", target.getDisplayName()));
 			}
 			Map<String, MessageOrder.Block> blocks = new HashMap<>();
 			blocks.put("@pagination", MessageOrder.Block.components(Collections.singletonList(
-					PaginationMessage.build(language, language.getString("Block.List-Page"), "/block list ", page, total)), false));
+					PaginationMessage.build(messages, messages.getString("Block.List-Page"), "/block list ", page, total)), false));
 			blocks.put("@entries", MessageOrder.Block.text(entries, true));
-			MessageOrder.sendPlayer(plugin, player, language, "Block-List", MessageFrame.MessageId.BLOCK_LIST_PAGE,
+			MessageOrder.sendPlayer(plugin, player, messages, "Block-List", MessageFrame.MessageId.BLOCK_LIST_PAGE,
 					MessageFormatter.values("currentPage", page, "maxPage", total, "size", blocked.size()), blocks, Collections.emptySet());
 			return;
 		}
@@ -82,51 +82,51 @@ public class BlockCommand extends Command implements TabExecutor {
 				plugin.set("Player." + player.getUniqueId() + ".IgnoreList", new ArrayList<String>());
 				if (!plugin.isEnabledMySQL()) plugin.getDataManager().save();
 			}
-			plugin.infoFramed(player, language.getString("Block.RemoveAll-Done"), MessageFrame.MessageId.BLOCK_REMOVE_ALL_DONE);
+			plugin.infoFramed(player, messages.getString("Block.RemoveAll-Done"), MessageFrame.MessageId.BLOCK_REMOVE_ALL_DONE);
 			return;
 		}
 		if (!"add".equals(action) && !"remove".equals(action)) {
-			MessageOrder.sendPlayer(plugin, player, language, "Block-Unknown", MessageFrame.MessageId.BLOCK_COMMAND,
+			MessageOrder.sendPlayer(plugin, player, messages, "Block-Unknown", MessageFrame.MessageId.BLOCK_COMMAND,
 					Collections.singletonMap("argument", args[0]), Collections.singletonMap("@blockHelp",
-						MessageOrder.Block.text(buildHelpLines(language), true)), Collections.emptySet());
+						MessageOrder.Block.text(buildHelpLines(messages), true)), Collections.emptySet());
 			return;
 		}
 		if (args.length < 2) {
-			plugin.infoFramed(player, language.getString("Block." + ("add".equals(action) ? "Add" : "Remove")),
+			plugin.infoFramed(player, messages.getString("Block." + ("add".equals(action) ? "Add" : "Remove")),
 					"add".equals(action) ? MessageFrame.MessageId.BLOCK_ADD : MessageFrame.MessageId.BLOCK_REMOVE);
 			return;
 		}
 		UUID targetId = plugin.getPlayerManager().getPlayerUniqueId(args[1]);
 		if (targetId == null) {
-			plugin.infoFramed(player, language.format("Cant-Find", "name", args[1]), MessageFrame.MessageId.PLAYER_NOT_FOUND);
+			plugin.infoFramed(player, messages.format("Cant-Find", "name", args[1]), MessageFrame.MessageId.PLAYER_NOT_FOUND);
 			return;
 		}
 		if (targetId.equals(player.getUniqueId())) {
-			plugin.infoFramed(player, language.getString("Block.Self"), MessageFrame.MessageId.BLOCK_SELF);
+			plugin.infoFramed(player, messages.getString("Block.Self"), MessageFrame.MessageId.BLOCK_SELF);
 			return;
 		}
 		FriendUtils target = plugin.getFriendManager().getPlayer(targetId);
 		try {
 			if ("add".equals(action)) friends.addIgnore(targetId);
 			else friends.removeIgnore(targetId);
-			plugin.infoFramed(player, language.format("Ignore." + ("add".equals(action) ? "Added" : "Removed"),
+			plugin.infoFramed(player, messages.format("Ignore." + ("add".equals(action) ? "Added" : "Removed"),
 					"targetDisplayName", target.getDisplayName()),
 					"add".equals(action) ? MessageFrame.MessageId.IGNORE_ADDED : MessageFrame.MessageId.IGNORE_REMOVED,
 					"add".equals(action) ? null : MessageFrame.MessageId.IGNORE_NOT_ADDED);
 		} catch (AlreadyAddedException e) {
-			plugin.infoFramed(player, language.getString("Ignore.AlreadyAdded"), MessageFrame.MessageId.IGNORE_ALREADY_ADDED);
+			plugin.infoFramed(player, messages.getString("Ignore.AlreadyAdded"), MessageFrame.MessageId.IGNORE_ALREADY_ADDED);
 		} catch (NotAddedException e) {
-			plugin.infoFramed(player, language.getString("Ignore.NotAdded"), MessageFrame.MessageId.IGNORE_NOT_ADDED);
+			plugin.infoFramed(player, messages.getString("Ignore.NotAdded"), MessageFrame.MessageId.IGNORE_NOT_ADDED);
 		}
 	}
 
-	static String buildHelp(LanguageUtils language) {
-		return String.join("\n", buildHelpLines(language));
+	static String buildHelp(MessageService messages) {
+		return String.join("\n", buildHelpLines(messages));
 	}
 
-	private static List<String> buildHelpLines(LanguageUtils language) {
+	private static List<String> buildHelpLines(MessageService messages) {
 		List<String> lines = new ArrayList<>();
-		for (String key : language.getOrder("Block-Help")) if (!key.startsWith("@")) lines.add(language.getString(key));
+		for (String key : messages.getOrder("Block-Help")) if (!key.startsWith("@")) lines.add(messages.getString(key));
 		return lines;
 	}
 

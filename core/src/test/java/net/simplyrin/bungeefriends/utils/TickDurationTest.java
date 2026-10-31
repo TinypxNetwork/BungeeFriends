@@ -15,11 +15,8 @@ public class TickDurationTest {
 	}
 
 	@Test
-	public void formatsEnglishAndChineseDurations() {
-		Configuration english = Config.getConfig(getClass().getResourceAsStream("/languages/English.yml"));
-		Configuration chinese = Config.getConfig(getClass().getResourceAsStream("/languages/Chinese.yml"));
-		assertEquals("3 min 20 s", format(english, 4000));
-		assertEquals("1 s 500 ms", format(english, 30));
+	public void formatsBundledChineseDurations() {
+		Configuration chinese = Config.getConfig(getClass().getResourceAsStream("/messages.yml"));
 		assertEquals("3分20秒", format(chinese, 4000));
 		assertEquals("500毫秒", format(chinese, 10));
 	}

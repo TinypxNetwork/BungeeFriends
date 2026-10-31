@@ -13,7 +13,7 @@ import net.simplyrin.bungeefriends.Main;
 import net.simplyrin.bungeefriends.messages.MessageFrame;
 import net.simplyrin.bungeefriends.messages.Messages;
 import net.simplyrin.bungeefriends.messages.Permissions;
-import net.simplyrin.bungeefriends.utils.LanguageManager.LanguageUtils;
+import net.simplyrin.bungeefriends.messages.MessageService;
 
 /**
  * Created by SimplyRin on 2020/04/30.
@@ -60,58 +60,58 @@ public class ChatCommand extends Command {
 	@Override
 	public void execute(CommandSender sender, String[] args) {
 		if (!(sender instanceof ProxiedPlayer)) {
-			this.plugin.info(Messages.INGAME_ONLY);
+			this.plugin.info(plugin.getMessageService().getString(Messages.INGAME_ONLY));
 			return;
 		}
 
 		ProxiedPlayer player = (ProxiedPlayer) sender;
-		LanguageUtils langUtils = this.plugin.getLanguageManager().getPlayer(player);
+		MessageService messages = this.plugin.getMessageService();
 
 		if (args.length > 0) {
 			if (args[0].equalsIgnoreCase("all") || args[0].equalsIgnoreCase("a") || args[0].equalsIgnoreCase("default")) {
 				this.channels.remove(player.getUniqueId());
 				this.plugin.infoFrame(player, MessageFrame.MessageId.CHAT_UPDATED, MessageFrame.MessageId.CHAT_COMMAND_MESSAGES);
-				this.plugin.info(player, langUtils.format("Chat.Update", "channel", langUtils.getString("Chat.Channels.All")));
+				this.plugin.info(player, messages.format("Chat.Update", "channel", messages.getString("Chat.Channels.All")));
 				this.plugin.infoFrame(player, MessageFrame.MessageId.CHAT_UPDATED, MessageFrame.MessageId.CHAT_COMMAND_MESSAGES);
 				return;
 			}
 			if (args[0].equalsIgnoreCase("party") || args[0].equalsIgnoreCase("p")) {
 				if (this.plugin.getPartyManager() == null
 						|| !this.plugin.getPartyManager().getPlayer(player).isJoinedParty()) {
-					this.plugin.infoFramed(player, langUtils.getString("Chat.NeedInAParty"), MessageFrame.MessageId.CHAT_NEED_PARTY);
+					this.plugin.infoFramed(player, messages.getString("Chat.NeedInAParty"), MessageFrame.MessageId.CHAT_NEED_PARTY);
 					return;
 				}
 				this.channels.put(player.getUniqueId(), Channel.PARTY);
 				this.plugin.infoFrame(player, MessageFrame.MessageId.CHAT_UPDATED, MessageFrame.MessageId.CHAT_COMMAND_MESSAGES);
-				this.plugin.info(player, langUtils.format("Chat.Update", "channel", langUtils.getString("Chat.Channels.Party")));
+				this.plugin.info(player, messages.format("Chat.Update", "channel", messages.getString("Chat.Channels.Party")));
 				this.plugin.infoFrame(player, MessageFrame.MessageId.CHAT_UPDATED, MessageFrame.MessageId.CHAT_COMMAND_MESSAGES);
 				return;
 			}
 			if (args[0].equalsIgnoreCase("staff") || args[0].equalsIgnoreCase("s")) {
 				if (!player.hasPermission(Permissions.STAFF_CHAT) && !player.hasPermission(Permissions.ADMIN)) {
-					this.plugin.infoFramed(player, langUtils.getString("Chat.No-Permission"), MessageFrame.MessageId.CHAT_NO_PERMISSION);
+					this.plugin.infoFramed(player, messages.getString("Chat.No-Permission"), MessageFrame.MessageId.CHAT_NO_PERMISSION);
 					return;
 				}
 				this.channels.put(player.getUniqueId(), Channel.STAFF);
 				this.plugin.infoFrame(player, MessageFrame.MessageId.CHAT_UPDATED, MessageFrame.MessageId.CHAT_COMMAND_MESSAGES);
-				this.plugin.info(player, langUtils.format("Chat.Update", "channel", langUtils.getString("Chat.Channels.Staff")));
+				this.plugin.info(player, messages.format("Chat.Update", "channel", messages.getString("Chat.Channels.Staff")));
 				this.plugin.infoFrame(player, MessageFrame.MessageId.CHAT_UPDATED, MessageFrame.MessageId.CHAT_COMMAND_MESSAGES);
 				return;
 			}
 			if (args[0].equalsIgnoreCase("admin")) {
 				if (!player.hasPermission(Permissions.ADMIN)) {
-					this.plugin.infoFramed(player, langUtils.getString("Chat.No-Permission"), MessageFrame.MessageId.CHAT_NO_PERMISSION);
+					this.plugin.infoFramed(player, messages.getString("Chat.No-Permission"), MessageFrame.MessageId.CHAT_NO_PERMISSION);
 					return;
 				}
 				this.channels.put(player.getUniqueId(), Channel.ADMIN);
-				this.plugin.infoFramed(player, langUtils.format("Chat.Update", "channel", langUtils.getString("Chat.Channels.Admin")),
+				this.plugin.infoFramed(player, messages.format("Chat.Update", "channel", messages.getString("Chat.Channels.Admin")),
 						MessageFrame.MessageId.CHAT_UPDATED);
 				return;
 			}
 		}
 
 		this.plugin.infoFrame(player, MessageFrame.MessageId.CHAT_USAGE, MessageFrame.MessageId.CHAT_COMMAND_MESSAGES);
-		this.plugin.info(player, langUtils.getString("Chat.Usage"));
+		this.plugin.info(player, messages.getString("Chat.Usage"));
 		this.plugin.infoFrame(player, MessageFrame.MessageId.CHAT_USAGE, MessageFrame.MessageId.CHAT_COMMAND_MESSAGES);
 	}
 

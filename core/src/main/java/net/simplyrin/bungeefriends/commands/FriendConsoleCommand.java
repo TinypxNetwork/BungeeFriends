@@ -1,26 +1,19 @@
 package net.simplyrin.bungeefriends.commands;
 
-import java.io.File;
-import java.util.ArrayList;
 import java.util.Collections;
-import java.util.List;
 import java.util.UUID;
-
-import com.google.common.base.Charsets;
 
 import net.md_5.bungee.api.ChatColor;
 import net.md_5.bungee.api.CommandSender;
 import net.md_5.bungee.api.connection.ProxiedPlayer;
 import net.md_5.bungee.api.plugin.Command;
-import net.md_5.bungee.config.Configuration;
 import net.simplyrin.bungeefriends.Main;
 import net.simplyrin.bungeefriends.messages.MessageFrame;
 import net.simplyrin.bungeefriends.messages.Messages;
-import net.simplyrin.bungeefriends.tools.Config;
 import net.simplyrin.bungeefriends.tools.ThreadPool;
 import net.simplyrin.bungeefriends.utils.MessageOrder;
 import net.simplyrin.bungeefriends.utils.FriendManager.FriendUtils;
-import net.simplyrin.bungeefriends.utils.LanguageManager.LanguageUtils;
+import net.simplyrin.bungeefriends.messages.MessageService;
 
 /**
  * Created by SimplyRin on 2021/02/12.
@@ -45,18 +38,18 @@ public class FriendConsoleCommand extends Command {
 
 	public void async(CommandSender sender, String[] args) {
 		if (sender instanceof ProxiedPlayer) {
-			this.plugin.info(Messages.CONSOLE_ONLY);
+			this.plugin.info(plugin.getMessageService().getString(Messages.CONSOLE_ONLY));
 			return;
 		}
 
-		LanguageUtils langUtils = this.plugin.getLanguageManager().getPlayer(this.plugin.getConsoleUniqueId());
+		MessageService messages = this.plugin.getMessageService();
 
 		if (args.length > 0) {
 			if (args[0].equalsIgnoreCase("prefix")) {
 				if (args.length > 1) {
 					UUID target = this.plugin.getPlayerManager().getPlayerUniqueId(args[1]);
 					if (target == null) {
-						this.plugin.infoFramedConsole(langUtils.format("Cant-Find", "name", args[1]), MessageFrame.MessageId.PLAYER_NOT_FOUND);
+						this.plugin.infoFramedConsole(messages.format("Cant-Find", "name", args[1]), MessageFrame.MessageId.PLAYER_NOT_FOUND);
 						return;
 					}
 					if (args.length > 2) {
@@ -67,7 +60,7 @@ public class FriendConsoleCommand extends Command {
 						}
 						int maxLength = this.plugin.getConfigManager().getConfig().getInt("Plugin.Friend.Max-Prefix-Length", 16);
 						if (prefix.trim().length() > maxLength) {
-							this.plugin.infoFramedConsole(langUtils.format("Console-Prefix.TooLong", "maxLength", maxLength), MessageFrame.MessageId.CONSOLE_PREFIX_TOO_LONG);
+							this.plugin.infoFramedConsole(messages.format("Console-Prefix.TooLong", "maxLength", maxLength), MessageFrame.MessageId.CONSOLE_PREFIX_TOO_LONG);
 							return;
 						}
 
@@ -77,12 +70,12 @@ public class FriendConsoleCommand extends Command {
 						String displayName = targetFriends.getDisplayName();
 						targetFriends.setPrefix(prefix);
 
-						this.plugin.infoFramedConsole(langUtils.format("Console-Prefix.To", "targetDisplayName", displayName,
+						this.plugin.infoFramedConsole(messages.format("Console-Prefix.To", "targetDisplayName", displayName,
 								"prefix", ChatColor.translateAlternateColorCodes('&', prefix.trim())), MessageFrame.MessageId.CONSOLE_PREFIX_SET);
 						return;
 					}
 				}
-				this.plugin.infoFramedConsole(langUtils.getString("Console-Prefix.Usage"), MessageFrame.MessageId.CONSOLE_PREFIX);
+				this.plugin.infoFramedConsole(messages.getString("Console-Prefix.Usage"), MessageFrame.MessageId.CONSOLE_PREFIX);
 				return;
 			}
 
@@ -90,68 +83,27 @@ public class FriendConsoleCommand extends Command {
 				if (args.length > 1) {
 					if (args[1].equalsIgnoreCase("all")) {
 						this.plugin.getConfigManager().reload();
-						this.plugin.infoFramedConsole(langUtils.getString("Reload.Config"), MessageFrame.MessageId.CONSOLE_RELOAD_CONFIG);
+						this.plugin.infoFramedConsole(messages.getString("Reload.Config"), MessageFrame.MessageId.CONSOLE_RELOAD_CONFIG);
 
-						this.plugin.reloadLanguageManager();
-						this.plugin.infoFramedConsole(langUtils.getString("Reload.Lang"), MessageFrame.MessageId.CONSOLE_RELOAD_LANG);
+						boolean messagesReloaded = this.plugin.getMessageService().reload();
+						this.plugin.infoFramedConsole(messages.getString(messagesReloaded ? "Reload.Messages" : "Reload.Messages-Failed"), MessageFrame.MessageId.CONSOLE_RELOAD_MESSAGES);
 						return;
 					}
 					if (args[1].equalsIgnoreCase("config")) {
 						this.plugin.getConfigManager().reload();
-						this.plugin.infoFramedConsole(langUtils.getString("Reload.Config"), MessageFrame.MessageId.CONSOLE_RELOAD_CONFIG);
-						return;
-					}
-					if (args[1].equalsIgnoreCase("lang")) {
-						this.plugin.reloadLanguageManager();
-						this.plugin.infoFramedConsole(langUtils.getString("Reload.Lang"), MessageFrame.MessageId.CONSOLE_RELOAD_LANG);
+						this.plugin.infoFramedConsole(messages.getString("Reload.Config"), MessageFrame.MessageId.CONSOLE_RELOAD_CONFIG);
 						return;
 					}
 				}
 
-				this.plugin.infoFramedConsole(langUtils.getString("Reload.Usage"), MessageFrame.MessageId.CONSOLE_RELOAD_USAGE);
+				this.plugin.infoFramedConsole(messages.getString("Reload.Usage"), MessageFrame.MessageId.CONSOLE_RELOAD_USAGE);
 				return;
 			}
 
-			if (args[0].equalsIgnoreCase("lang") || args[0].equalsIgnoreCase("language")) {
-				File folder = this.plugin.getDataFolder();
-				if (!folder.exists()) {
-					folder.mkdir();
-				}
-
-				File languageFolder = new File(folder, "Language");
-				if (!languageFolder.exists()) {
-					languageFolder.mkdir();
-				}
-
-				List<String> availableList = new ArrayList<>();
-				String available = "";
-				File[] languages = languageFolder.listFiles();
-				for (File languageFile : languages) {
-					Configuration langConfig = Config.getConfig(languageFile, Charsets.UTF_8);
-					if (langConfig.getString("Language").length() > 1) {
-						availableList.add(languageFile.getName().toLowerCase().replace(".yml", ""));
-						available += langConfig.getString("Language") + ", ";
-					}
-				}
-
-				if (args.length > 1) {
-					if (availableList.contains(args[1].toLowerCase())) {
-						langUtils.setLanguage(args[1].toLowerCase());
-						this.plugin.infoFramedConsole(langUtils.format("Lang.Update", "lang", langUtils.getLanguage().replace("/friend", "/friendconsole")),
-								MessageFrame.MessageId.CONSOLE_LANGUAGE);
-						return;
-					}
-				}
-
-				MessageOrder.sendConsole(this.plugin, langUtils, "Console-Language", MessageFrame.MessageId.CONSOLE_LANGUAGE,
-						Collections.singletonMap("Lang.Available", langUtils.getString("Lang.Available") + " <" + available.substring(0, available.length() - 1) + ">"),
-						line -> line.replace("/friend", "/friendconsole"));
-				return;
-			}
 		}
 
-		MessageOrder.sendConsole(this.plugin, langUtils, "Console-Help", MessageFrame.MessageId.CONSOLE_HELP,
-				Collections.singletonMap("Help.Prefix", langUtils.getString("Help.Console-Prefix")),
+		MessageOrder.sendConsole(this.plugin, messages, "Console-Help", MessageFrame.MessageId.CONSOLE_HELP,
+				Collections.singletonMap("Help.Prefix", messages.getString("Help.Console-Prefix")),
 				line -> line.replace("/friend", "/friendconsole"));
 		return;
 	}

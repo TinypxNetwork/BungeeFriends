@@ -117,7 +117,6 @@ public class ConfigManager {
 
 	static List<String> applyFeatureDefaults(Configuration config) {
 		defaultValue(config, "Plugin.Prefix", "&7[&cFriends&7] &r");
-		defaultValue(config, "Plugin.Default-Language", "english");
 		Map<String, Boolean> aliases = defaultAliases();
 		defaultValue(config, "Plugin.Enable-Aliases", aliases);
 		for (Map.Entry<String, Boolean> alias : aliases.entrySet())

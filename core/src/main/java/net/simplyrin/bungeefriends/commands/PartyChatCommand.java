@@ -8,7 +8,7 @@ import net.simplyrin.bungeefriends.exceptions.parties.NotJoinedException;
 import net.simplyrin.bungeefriends.messages.MessageFrame;
 import net.simplyrin.bungeefriends.messages.Messages;
 import net.simplyrin.bungeefriends.tools.ThreadPool;
-import net.simplyrin.bungeefriends.utils.LanguageManager.LanguageUtils;
+import net.simplyrin.bungeefriends.messages.MessageService;
 import net.simplyrin.bungeefriends.utils.PartyManager.PartyUtils;
 
 /**
@@ -34,16 +34,16 @@ public class PartyChatCommand extends Command {
 
 	public void async(CommandSender sender, String[] args) {
 		if (!(sender instanceof ProxiedPlayer)) {
-			this.plugin.info(Messages.INGAME_ONLY);
+			this.plugin.info(plugin.getMessageService().getString(Messages.INGAME_ONLY));
 			return;
 		}
 
 		ProxiedPlayer player = (ProxiedPlayer) sender;
 		PartyUtils myParties = this.plugin.getPartyManager().getPlayer(player);
-		LanguageUtils langUtils = this.plugin.getLanguageManager().getPlayer(player);
+		MessageService messages = this.plugin.getMessageService();
 
 		if (!myParties.isJoinedParty()) {
-			this.plugin.infoFramed(player, langUtils.getString("No-Joined-The-Party"), MessageFrame.MessageId.NO_JOINED_PARTY);
+			this.plugin.infoFramed(player, messages.getString("No-Joined-The-Party"), MessageFrame.MessageId.NO_JOINED_PARTY);
 			return;
 		}
 
@@ -64,12 +64,12 @@ public class PartyChatCommand extends Command {
 			try {
 				partyLeader.partyChat(player, message);
 			} catch (NotJoinedException e) {
-				this.plugin.infoFramed(player, langUtils.getString("Chat.NeedInAParty"), MessageFrame.MessageId.CHAT_NEED_PARTY);
+				this.plugin.infoFramed(player, messages.getString("Chat.NeedInAParty"), MessageFrame.MessageId.CHAT_NEED_PARTY);
 			}
 			return;
 		}
 
-		this.plugin.infoFramed(player, langUtils.getString("Chat.ChatUsage"), MessageFrame.MessageId.PARTY_CHAT_USAGE);
+		this.plugin.infoFramed(player, messages.getString("Chat.ChatUsage"), MessageFrame.MessageId.PARTY_CHAT_USAGE);
 		return;
 	}
 

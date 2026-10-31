@@ -36,6 +36,7 @@ public class DataManagerTest {
 		String owner = UUID.randomUUID().toString();
 		String target = UUID.randomUUID().toString();
 		Configuration data = new Configuration();
+		data.set("Player." + owner + ".Language", "english");
 		data.set("Player." + owner + ".Requests", Arrays.asList(target));
 		data.set("Player." + owner + ".RequestSentAt." + target, "123456789");
 		data.set("Player." + owner + ".FriendPrefix." + target, "&aFriend ");
@@ -44,6 +45,7 @@ public class DataManagerTest {
 		data.set("Parties." + owner + ".RequestSentAt." + target, "123456789");
 		DataManager.persist(data, file);
 		Configuration restarted = DataManager.loadData(file);
+		assertEquals("english", restarted.getString("Player." + owner + ".Language"));
 		assertEquals(Arrays.asList(target), restarted.getStringList("Player." + owner + ".Requests"));
 		assertEquals("123456789", restarted.getString("Player." + owner + ".RequestSentAt." + target));
 		assertEquals("&aFriend ", restarted.getString("Player." + owner + ".FriendPrefix." + target));

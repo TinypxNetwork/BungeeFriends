@@ -3,7 +3,7 @@ package net.simplyrin.bungeefriends.utils;
 import java.util.ArrayList;
 import java.util.List;
 
-import net.simplyrin.bungeefriends.utils.LanguageManager.LanguageUtils;
+import net.simplyrin.bungeefriends.messages.MessageService;
 
 public final class TickDuration {
 	public static final long MILLIS_PER_TICK = 50L;
@@ -15,14 +15,14 @@ public final class TickDuration {
 		return Math.multiplyExact(ticks, MILLIS_PER_TICK);
 	}
 
-	public static String format(long ticks, LanguageUtils language) {
+	public static String format(long ticks, MessageService messages) {
 		return format(ticks,
-				language.getString("Duration-Units.Day"),
-				language.getString("Duration-Units.Hour"),
-				language.getString("Duration-Units.Minute"),
-				language.getString("Duration-Units.Second"),
-				language.getString("Duration-Units.Millisecond"),
-				language.getString("Duration-Units.Separator"));
+				messages.getString("Duration-Units.Day"),
+				messages.getString("Duration-Units.Hour"),
+				messages.getString("Duration-Units.Minute"),
+				messages.getString("Duration-Units.Second"),
+				messages.getString("Duration-Units.Millisecond"),
+				messages.getString("Duration-Units.Separator"));
 	}
 
 	static String format(long ticks, String day, String hour, String minute, String second, String millisecond, String separator) {

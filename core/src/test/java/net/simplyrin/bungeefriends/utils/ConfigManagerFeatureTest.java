@@ -29,7 +29,7 @@ public class ConfigManagerFeatureTest {
 			Configuration generated = ConfigManager.loadOrCreateConfig(path.toFile());
 			assertTrue(Files.exists(path));
 			assertEquals("&7[&cFriends&7] &r", generated.getString("Plugin.Prefix"));
-			assertEquals("english", generated.getString("Plugin.Default-Language"));
+			assertFalse(generated.contains("Plugin.Default-Language"));
 			assertTrue(generated.getBoolean("Plugin.Enable-Aliases./pl"));
 			assertTrue(generated.getBoolean("Plugin.Enable-Aliases./ac"));
 			assertEquals(6000, generated.getInt("Plugin.Party.Disband-Delay-Ticks"));
@@ -46,6 +46,7 @@ public class ConfigManagerFeatureTest {
 			assertEquals("/join $args", ((java.util.Map<?, ?>) sender.getList("Mappings").get(0)).get("Member-Command"));
 			assertEquals(3, servers.getList("Rules").size());
 			assertEquals("yyyy-MM-dd HH:mm:ss", friendList.getString("Time-Format"));
+			generated.set("Plugin.Default-Language", "english");
 			generated.set("Plugin.Prefix", "custom");
 			generated.set("Name.alice", "id-1");
 			generated.set("UUID.id-1", "Alice");
@@ -53,6 +54,7 @@ public class ConfigManagerFeatureTest {
 			byte[] before = Files.readAllBytes(path);
 			Configuration existing = ConfigManager.loadOrCreateConfig(path.toFile());
 			assertEquals("custom", existing.getString("Plugin.Prefix"));
+			assertEquals("english", existing.getString("Plugin.Default-Language"));
 			assertEquals("id-1", existing.getString("Name.alice"));
 			assertEquals("Alice", existing.getString("UUID.id-1"));
 			assertTrue(java.util.Arrays.equals(before, Files.readAllBytes(path)));

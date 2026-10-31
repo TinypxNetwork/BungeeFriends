@@ -8,7 +8,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Formats language templates using the canonical %identifier% syntax.
+ * Formats message templates using the canonical %identifier% syntax.
  */
 public final class MessageFormatter {
 	private static final Pattern PLACEHOLDER = Pattern.compile("%([A-Za-z][A-Za-z0-9]*)%");

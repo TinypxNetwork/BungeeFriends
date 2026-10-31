@@ -18,7 +18,7 @@ import net.simplyrin.bungeefriends.Main;
 import net.simplyrin.bungeefriends.messages.MessageFrame;
 import net.simplyrin.bungeefriends.messages.Messages;
 import net.simplyrin.bungeefriends.tools.ThreadPool;
-import net.simplyrin.bungeefriends.utils.LanguageManager.LanguageUtils;
+import net.simplyrin.bungeefriends.messages.MessageService;
 import net.simplyrin.bungeefriends.utils.StatusManager.Status;
 
 public class StatusCommand extends Command implements TabExecutor {
@@ -33,7 +33,7 @@ public class StatusCommand extends Command implements TabExecutor {
 	@Override
 	public void execute(CommandSender sender, String[] args) {
 		if (!(sender instanceof ProxiedPlayer)) {
-			sender.sendMessage(TextComponent.fromLegacyText(ChatColor.translateAlternateColorCodes('&', Messages.INGAME_ONLY)));
+			sender.sendMessage(TextComponent.fromLegacyText(ChatColor.translateAlternateColorCodes('&', plugin.getMessageService().getString(Messages.INGAME_ONLY))));
 			return;
 		}
 		ProxiedPlayer player = (ProxiedPlayer) sender;
@@ -42,14 +42,14 @@ public class StatusCommand extends Command implements TabExecutor {
 
 	private void changeStatus(ProxiedPlayer player, String[] args) {
 		if (plugin.getProxy().getPlayer(player.getUniqueId()) == null) return;
-		LanguageUtils language = plugin.getLanguageManager().getPlayer(player);
+		MessageService messages = plugin.getMessageService();
 		if (!plugin.getBoolean("Plugin.Enable-Status")) {
-			plugin.infoFramed(player, language.getString("Status-Command.Disabled"), MessageFrame.MessageId.STATUS_DISABLED);
+			plugin.infoFramed(player, messages.getString("Status-Command.Disabled"), MessageFrame.MessageId.STATUS_DISABLED);
 			return;
 		}
 		Status status = Status.fromArgs(args);
 		if (status == null) {
-			plugin.infoFramed(player, language.getString("Status-Command.Usage"), MessageFrame.MessageId.STATUS_USAGE);
+			plugin.infoFramed(player, messages.getString("Status-Command.Usage"), MessageFrame.MessageId.STATUS_USAGE);
 			return;
 		}
 		plugin.getStatusManager().setStatus(player.getUniqueId(), status);
@@ -57,8 +57,8 @@ public class StatusCommand extends Command implements TabExecutor {
 		MessageFrame.MessageId statusId = status == Status.ONLINE ? MessageFrame.MessageId.STATUS_ONLINE
 				: status == Status.AWAY ? MessageFrame.MessageId.STATUS_AWAY
 				: status == Status.BUSY ? MessageFrame.MessageId.STATUS_BUSY : MessageFrame.MessageId.STATUS_APPEAR_OFFLINE;
-		plugin.infoFramed(player, language.format("Status.ChatBar." + status.getKey(), "targetDisplayName", displayName), statusId);
-		sendActionBar(player, language, status, displayName);
+		plugin.infoFramed(player, messages.format("Status.ChatBar." + status.getKey(), "targetDisplayName", displayName), statusId);
+		sendActionBar(player, messages, status, displayName);
 		cancel(player.getUniqueId());
 		if (status == Status.ONLINE) return;
 		UUID uuid = player.getUniqueId();
@@ -69,15 +69,15 @@ public class StatusCommand extends Command implements TabExecutor {
 				cancel(uuid);
 				return;
 			}
-			LanguageUtils currentLanguage = plugin.getLanguageManager().getPlayer(current);
+			MessageService currentMessages = plugin.getMessageService();
 			String currentName = plugin.getFriendManager().getPlayer(current).getDisplayName();
-			sendActionBar(current, currentLanguage, status, currentName);
+			sendActionBar(current, currentMessages, status, currentName);
 		}, 2, 2, TimeUnit.SECONDS);
 		reminders.put(uuid, task);
 	}
 
-	private void sendActionBar(ProxiedPlayer player, LanguageUtils language, Status status, String displayName) {
-		String message = language.format("Status.ActionBar." + status.getKey(), "targetDisplayName", displayName);
+	private void sendActionBar(ProxiedPlayer player, MessageService messages, Status status, String displayName) {
+		String message = messages.format("Status.ActionBar." + status.getKey(), "targetDisplayName", displayName);
 		if (message == null || message.isEmpty() || "false".equalsIgnoreCase(message)) return;
 		player.sendMessage(ChatMessageType.ACTION_BAR, TextComponent.fromLegacyText(
 			ChatColor.translateAlternateColorCodes('&', message)));

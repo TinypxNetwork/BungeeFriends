@@ -7,13 +7,16 @@ All four categories default to `true`. The 14 existing explicit `false` values i
 older configurations inherit an explicit `IGNORE_NOT_ADDED` override. Party outputs migrated
 from `PARTY_BROADCAST` likewise keep an explicit legacy override.
 
-The tables name the language key or key family, the sending path and the message
+Message reload results use `FRIEND_RELOAD_MESSAGES` and `CONSOLE_RELOAD_MESSAGES`;
+removed language-selection IDs no longer participate in framing.
+
+The tables name the message key or key family, the sending path and the message
 ID. `C`, `L`, `P`, and `W` mean command results, lists, party notifications, and
 warp notifications. A row with several keys represents one group with exactly
 one opening and one closing separator. All IDs follow their category by default,
 subject to the explicit bundled values listed above.
 
-| Language key or family | Sending path | ID / category |
+| Message key or family | Sending path | ID / category |
 | --- | --- | --- |
 | `Help.*` | `/friend help` | `FRIEND_HELP` / C |
 | `List.Empty`, `List.Page`, list entries | `/friend list`, `/friend legacy-list` | `FRIEND_LIST_EMPTY`, `FRIEND_LIST_PAGE` / L |
@@ -23,14 +26,13 @@ subject to the explicit bundled values listed above.
 | `Accept.*`, `Deny.*` | `/friend accept`, `/friend deny` | `FRIEND_ACCEPT_USAGE`, `FRIEND_ACCEPTED`, `FRIEND_ACCEPT_NOTICE`, `FRIEND_DENY_USAGE`, `FRIEND_DENIED` / C |
 | `Note.Description.*` | `/friend note` | matching `FRIEND_NOTE_*` / C |
 | `Nickname.*`, `Best.*`, `Notifications.*` | `/friend nickname`, `/friend best`, `/friend notifications` | matching `FRIEND_NICKNAME_*`, `FRIEND_BEST_*`, `FRIEND_NOTIFICATIONS_*` / C |
-| `Lang.Update`, `Lang.Usage`, `Lang.Available` | `/friend lang` | `FRIEND_LANG_UPDATED`, `FRIEND_LANG_HELP` / C |
 | `Ignore.*` | `/friend ignore`, `/block` | `IGNORE_*`, `FRIEND_IGNORE_USAGE_*`, `BLOCK_*` / C or L |
 | `Force-Add.*`, `Prefix.*`, `Reload.*`, `Toggle.*` | `/friend` admin and preference commands | matching `FRIEND_FORCE_ADD_*`, `FRIEND_PREFIX_*`, `FRIEND_RELOAD_*`, `FRIEND_TOGGLE_*` / C |
 | `Cant-Find`, `Exceptions.*`, `No-Permission` | friend command errors | `PLAYER_NOT_FOUND`, applicable `FRIEND_*` error ID, `NO_PERMISSION` / C |
-| `Help.*`, `Lang.*`, `Prefix.*`, `Reload.*` | `/friendconsole` | `CONSOLE_HELP`, `CONSOLE_LANGUAGE`, `CONSOLE_PREFIX*`, `CONSOLE_RELOAD_*` / C |
+| `Help.*`, `Prefix.*`, `Reload.*` | `/friendconsole` | `CONSOLE_HELP`, `CONSOLE_PREFIX*`, `CONSOLE_RELOAD_*` / C |
 | `Block.*`, `Ignore.*` | `/block` | `BLOCK_*`, `IGNORE_*` / C or L; bundled false except `PLAYER_NOT_FOUND` |
 
-| Language key or family | Sending path | ID / category |
+| Message key or family | Sending path | ID / category |
 | --- | --- | --- |
 | `Help-Party.*`, `List.*` | `/p help`, `/p list` | `PARTY_HELP` / C, `PARTY_LIST` / L |
 | `Invite.*` | `/p invite`, invitation expiry | `PARTY_INVITE_*`, `PARTY_ALL_LEFT` / P or C |
@@ -44,7 +46,7 @@ subject to the explicit bundled values listed above.
 | `Cant-Find`, `Exceptions.*`, `No-Joined-The-Party`, `Disband.Must-Leader` | party command errors | `PLAYER_NOT_FOUND`, `PARTY_MEMBER_NOT_FOUND`, `NO_JOINED_PARTY`, `PARTY_MUST_LEADER` / C |
 | `Logout.*`, `Remove-Party.*`, connection messages | party event listener | `PARTY_LOGOUT_LEADER_DISCONNECTED`, `PARTY_LEADER_CHANGED`, `PARTY_DISBANDED`, `PARTY_CONNECTION_*`, `PARTY_MEMBER_REMOVED` / P |
 
-| Language key or family | Sending path | ID / category |
+| Message key or family | Sending path | ID / category |
 | --- | --- | --- |
 | `Tell-Command.*` errors and usage | `/tell`, `/reply` | `TELL_*` / C |
 | `Reply-Command.Usage`, `Reply-Command.Target` | `/reply` | `REPLY_USAGE` / C; no stored target uses `REPLY_TARGET_NONE` / C |

@@ -22,19 +22,17 @@ import net.md_5.bungee.api.chat.TextComponent;
 import net.simplyrin.bungeefriends.tools.Config;
 
 public class MessageOrderTest {
-	private Configuration english() {
-		return Config.getConfig(getClass().getResourceAsStream("/languages/English.yml"));
+	private Configuration bundled() {
+		return Config.getConfig(getClass().getResourceAsStream("/messages.yml"));
 	}
 
 	@Test
-	public void bundledOrdersResolveForBothLanguages() {
-		Configuration english = english();
-		Configuration chinese = Config.getConfig(getClass().getResourceAsStream("/languages/Chinese.yml"));
+	public void bundledOrdersResolve() {
+		Configuration bundled = bundled();
 		List<String> warnings = new ArrayList<>();
-		for (String name : english.getSection("Message-Order").getKeys()) {
-			List<String> expected = english.getStringList("Message-Order." + name);
-			assertEquals(name, expected, MessageOrder.resolve(english, english, english, name, warnings::add));
-			assertEquals(name, expected, MessageOrder.resolve(chinese, chinese, english, name, warnings::add));
+		for (String name : bundled.getSection("Message-Order").getKeys()) {
+			List<String> expected = bundled.getStringList("Message-Order." + name);
+			assertEquals(name, expected, MessageOrder.resolve(bundled, bundled, name, warnings::add));
 		}
 		assertTrue(warnings.toString(), warnings.isEmpty());
 	}
@@ -45,29 +43,29 @@ public class MessageOrderTest {
 		custom.set("Custom.Footer", "Goodbye");
 		custom.set("Message-Order.Party-Help", Arrays.asList("Help-Party.Invite", "Custom.Footer", "Help-Party.Invite"));
 		assertEquals(Arrays.asList("Help-Party.Invite", "Custom.Footer", "Help-Party.Invite"),
-				MessageOrder.resolve(custom, english(), english(), "Party-Help", warning -> { throw new AssertionError(warning); }));
+				MessageOrder.resolve(custom, bundled(), "Party-Help", warning -> { throw new AssertionError(warning); }));
 	}
 
 	@Test
 	public void blankLineCanBePlacedAndRepeatedInAnyOrder() {
 		Configuration custom = new Configuration();
 		custom.set("Message-Order.Party-Help", Arrays.asList("Help-Party.Command", "@blank", "@blank", "Help-Party.Invite"));
-		custom.set("Message-Order.Console-Help", Arrays.asList("Help.Lang", "@blank", "Help.Reload"));
+		custom.set("Message-Order.Console-Help", Arrays.asList("Help.Console-Prefix", "@blank", "Help.Reload"));
 		assertEquals(Arrays.asList("Help-Party.Command", "@blank", "@blank", "Help-Party.Invite"),
-				MessageOrder.resolve(custom, english(), english(), "Party-Help", warning -> { throw new AssertionError(warning); }));
-		assertEquals(Arrays.asList("Help.Lang", "@blank", "Help.Reload"),
-				MessageOrder.resolve(custom, english(), english(), "Console-Help", warning -> { throw new AssertionError(warning); }));
+				MessageOrder.resolve(custom, bundled(), "Party-Help", warning -> { throw new AssertionError(warning); }));
+		assertEquals(Arrays.asList("Help.Console-Prefix", "@blank", "Help.Reload"),
+				MessageOrder.resolve(custom, bundled(), "Console-Help", warning -> { throw new AssertionError(warning); }));
 	}
 
 	@Test
-	public void oldLanguageFileAndInvalidOrderUseBundledOrder() {
-		Configuration bundled = english();
+	public void missingAndInvalidOrderUseBundledOrder() {
+		Configuration bundled = bundled();
 		Configuration custom = new Configuration();
 		List<String> expected = bundled.getStringList("Message-Order.Party-List");
-		assertEquals(expected, MessageOrder.resolve(custom, bundled, bundled, "Party-List", warning -> { }));
+		assertEquals(expected, MessageOrder.resolve(custom, bundled, "Party-List", warning -> { }));
 		custom.set("Message-Order.Party-List", Arrays.asList("List.Party-Leader", "@unknown"));
 		List<String> warnings = new ArrayList<>();
-		assertEquals(expected, MessageOrder.resolve(custom, bundled, bundled, "Party-List", warnings::add));
+		assertEquals(expected, MessageOrder.resolve(custom, bundled, "Party-List", warnings::add));
 		assertEquals(1, warnings.size());
 	}
 
@@ -75,7 +73,7 @@ public class MessageOrderTest {
 	public void emptyOrderSuppressesOutputAndActionsRemainOneMovableBlock() {
 		Configuration custom = new Configuration();
 		custom.set("Message-Order.Friend-List", Collections.emptyList());
-		assertEquals(Collections.emptyList(), MessageOrder.resolve(custom, english(), english(), "Friend-List", warning -> { }));
+		assertEquals(Collections.emptyList(), MessageOrder.resolve(custom, bundled(), "Friend-List", warning -> { }));
 		assertTrue(MessageOrder.blocksFor("Friend-Request-Received").contains("@actions"));
 		assertEquals("[ACCEPT]", MessageOrder.withoutLeadingLineBreak("\n[ACCEPT]"));
 	}
@@ -99,13 +97,13 @@ public class MessageOrderTest {
 	}
 
 	@Test
-	public void copiedLanguageFileKeepsQuotedBlockItems() throws Exception {
+	public void copiedMessageFileKeepsQuotedBlockItems() throws Exception {
 		Path file = Files.createTempFile("message-order-", ".yml");
 		try {
-			Config.saveConfig(english(), file.toFile());
+			Config.saveConfig(bundled(), file.toFile());
 			Configuration copied = Config.getConfig(file.toFile());
 			assertEquals(Arrays.asList("@pagination", "@entries"),
-					MessageOrder.resolve(copied, english(), english(), "Friend-List", warning -> { throw new AssertionError(warning); }));
+					MessageOrder.resolve(copied, bundled(), "Friend-List", warning -> { throw new AssertionError(warning); }));
 		} finally {
 			Files.deleteIfExists(file);
 		}

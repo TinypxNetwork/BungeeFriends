@@ -73,7 +73,7 @@ public class MySQL {
 	private void initialize(Connection db) throws SQLException {
 		try (Statement st = db.createStatement()) {
 			st.executeUpdate("CREATE TABLE IF NOT EXISTS " + DATA + " (uuid varchar(36) PRIMARY KEY, "
-					+ "name varchar(64), language varchar(32), prefix varchar(255), custom_prefix varchar(255), status varchar(32), "
+					+ "name varchar(64), prefix varchar(255), custom_prefix varchar(255), status varchar(32), "
 					+ "toggle boolean, friends mediumtext, requests mediumtext, ignorelist mediumtext, "
 					+ "last_online varchar(32), party_name varchar(64), party_current varchar(36), "
 					+ "party_list mediumtext, party_requests mediumtext, party_toggle boolean, "
@@ -677,7 +677,6 @@ public class MySQL {
 		case "Party-List": if (party) return relation(owner, "bungeefriends_party_members", "member_uuid"); break;
 		case "Moderators": if (party) return relation(owner, "bungeefriends_party_moderators", "moderator_uuid"); break;
 		case "Name": return field(owner, party ? "party_name" : "name", false);
-		case "Language": if (!party) return field(owner, "language", false); break;
 		case "Prefix": if (!party) return field(owner, "prefix", false); break;
 		case "CustomPrefix": if (!party) return field(owner, "custom_prefix", false); break;
 		case "Status": if (!party) return field(owner, "status", false); break;

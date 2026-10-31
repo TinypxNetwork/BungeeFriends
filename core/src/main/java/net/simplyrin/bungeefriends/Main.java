@@ -42,7 +42,7 @@ import net.simplyrin.bungeefriends.tools.ThreadPool;
 import net.simplyrin.bungeefriends.utils.ConfigManager;
 import net.simplyrin.bungeefriends.utils.DataManager;
 import net.simplyrin.bungeefriends.utils.FriendManager;
-import net.simplyrin.bungeefriends.utils.LanguageManager;
+import net.simplyrin.bungeefriends.messages.MessageService;
 import net.simplyrin.bungeefriends.utils.MessageBuilder;
 import net.simplyrin.bungeefriends.utils.MySQLManager;
 import net.simplyrin.bungeefriends.utils.PartyManager;
@@ -67,7 +67,7 @@ public class Main extends Plugin {
 	private PartyManager partyManager;
 	private PartyWarpManager partyWarpManager;
 	private StatusManager statusManager;
-	private LanguageManager languageManager;
+	private MessageService messageService;
 	private MySQLManager mySQLManager;
 
 	private Priority priority;
@@ -105,7 +105,6 @@ public class Main extends Plugin {
 
 	private LuckPerms luckPermsApi;
 
-	private UUID consoleUniqueId = UUID.fromString("f2304371-010c-41fd-9548-40b34325b263");
 
 	@Override
 	public void onEnable() {
@@ -122,7 +121,7 @@ public class Main extends Plugin {
 		this.priority = new Priority(this);
 		this.priority.update();
 
-		this.reloadLanguageManager();
+		this.messageService = new MessageService(this);
 		try {
 			MessageFrame.writeDocumentation(new File(this.getDataFolder(), "Hyphen-Guide.md"));
 		} catch (IOException e) {
@@ -325,9 +324,6 @@ public class Main extends Plugin {
 		}
 	}
 
-	public void reloadLanguageManager() {
-		this.languageManager = new LanguageManager(this);
-	}
 
 	public void reloadPartyFeatures() {
 		if (!this.configManager.getConfig().getBoolean("Plugin.Enable-Bungee-Parties")) {
@@ -781,7 +777,7 @@ public class Main extends Plugin {
 
 	public void infoFrame(ProxiedPlayer player, MessageFrame.MessageId messageId, MessageFrame.MessageId legacyId) {
 		if (player == null || !this.shouldFrame(messageId, legacyId)) return;
-		this.info(player, this.getLanguageManager().getPlayer(player).getString(Messages.HYPHEN));
+		this.info(player, this.getMessageService().getString(Messages.HYPHEN));
 	}
 
 	public void infoFrame(UUID uuid, MessageFrame.MessageId messageId) {
@@ -796,8 +792,8 @@ public class Main extends Plugin {
 
 	public void infoFrameConsole(MessageFrame.MessageId messageId) {
 		if (!this.shouldFrame(messageId)) return;
-		LanguageManager.LanguageUtils language = this.getLanguageManager().getPlayer(this.getConsoleUniqueId());
-		this.info(language.getString(Messages.HYPHEN));
+		MessageService messages = this.getMessageService();
+		this.info(messages.getString(Messages.HYPHEN));
 	}
 
 	public void infoFramedConsole(String message, MessageFrame.MessageId messageId) {

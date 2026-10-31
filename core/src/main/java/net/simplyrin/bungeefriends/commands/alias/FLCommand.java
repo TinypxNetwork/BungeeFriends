@@ -41,7 +41,7 @@ public class FLCommand extends Command {
 	@Override
 	public void execute(CommandSender sender, String[] args) {
 		if (!(sender instanceof ProxiedPlayer)) {
-			this.plugin.info(Messages.INGAME_ONLY);
+			this.plugin.info(plugin.getMessageService().getString(Messages.INGAME_ONLY));
 			return;
 		}
 

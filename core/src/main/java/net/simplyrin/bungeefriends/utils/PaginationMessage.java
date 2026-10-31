@@ -6,14 +6,14 @@ import java.util.HashSet;
 import java.util.Set;
 
 import net.md_5.bungee.api.chat.TextComponent;
-import net.simplyrin.bungeefriends.utils.LanguageManager.LanguageUtils;
+import net.simplyrin.bungeefriends.messages.MessageService;
 
 public final class PaginationMessage {
 
 	private PaginationMessage() { }
 
-	public static TextComponent build(LanguageUtils language, String title, String command, int page, int total) {
-		return build(language::getString, language::getBuiltInEnglish, title, command, page, total);
+	public static TextComponent build(MessageService messages, String title, String command, int page, int total) {
+		return build(messages::getString, messages::getBuiltIn, title, command, page, total);
 	}
 
 	static TextComponent build(Function<String, String> message, String title, String command, int page, int total) {

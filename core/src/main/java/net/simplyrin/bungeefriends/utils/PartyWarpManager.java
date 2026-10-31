@@ -15,7 +15,7 @@ import net.simplyrin.bungeefriends.Main;
 import net.simplyrin.bungeefriends.api.event.PartyWarpEvent;
 import net.simplyrin.bungeefriends.messages.MessageFrame;
 import net.simplyrin.bungeefriends.tools.ThreadPool;
-import net.simplyrin.bungeefriends.utils.LanguageManager.LanguageUtils;
+import net.simplyrin.bungeefriends.messages.MessageService;
 import net.simplyrin.bungeefriends.utils.PartyManager.PartyUtils;
 
 public class PartyWarpManager {
@@ -28,7 +28,7 @@ public class PartyWarpManager {
 
 	public PartyWarpManager(Main plugin) { this.plugin = plugin; }
 
-	public synchronized boolean confirmOrPrompt(ProxiedPlayer leader, PartyUtils party, LanguageUtils language) {
+	public synchronized boolean confirmOrPrompt(ProxiedPlayer leader, PartyUtils party, MessageService messages) {
 		UUID leaderId = leader.getUniqueId();
 		if (!plugin.getBoolean("Plugin.Party-Warp.Enable-Confirmation")) {
 			confirmations.remove(leaderId);
@@ -50,10 +50,10 @@ public class PartyWarpManager {
 				System.currentTimeMillis() + TickDuration.toMillis(timeoutTicks)));
 		Set<String> servers = new HashSet<>();
 		for (String entry : gameMembers) servers.add(plugin.getServerName(entry.substring(entry.indexOf('@') + 1)));
-		plugin.infoFramed(leader, language.format("Warp.Confirm",
+		plugin.infoFramed(leader, messages.format("Warp.Confirm",
 				"count", String.valueOf(gameMembers.size()),
 				"servers", String.join(", ", servers),
-				"duration", TickDuration.format(timeoutTicks, language)), MessageFrame.MessageId.WARP_CONFIRM);
+				"duration", TickDuration.format(timeoutTicks, messages)), MessageFrame.MessageId.WARP_CONFIRM);
 		return false;
 	}
 
@@ -128,12 +128,12 @@ public class PartyWarpManager {
 				|| !leaderId.toString().equals(plugin.getString("Parties." + leaderId + ".Currently-Joined-Party"))
 				|| !leaderId.toString().equals(plugin.getString("Parties." + memberId + ".Currently-Joined-Party"))
 				|| !plugin.getStringList("Parties." + leaderId + ".Party-List").contains(memberId.toString())) return;
-		LanguageUtils language = plugin.getLanguageManager().getPlayer(member);
+		MessageService messages = plugin.getMessageService();
 		if (manual) {
-			plugin.infoFramed(member, language.format("Warp.Summon", "displayName",
+			plugin.infoFramed(member, messages.format("Warp.Summon", "displayName",
 					plugin.getFriendManager().getPlayer(leader).getDisplayName()), MessageFrame.MessageId.WARP_SUMMON);
 		} else {
-			plugin.infoFramed(member, language.format("Warp.Sending", "server", plugin.getServerName(destination)),
+			plugin.infoFramed(member, messages.format("Warp.Sending", "server", plugin.getServerName(destination)),
 					MessageFrame.MessageId.WARP_SENDING);
 		}
 		member.connect(leader.getServer().getInfo());

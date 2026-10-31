@@ -82,7 +82,6 @@ public class FriendManager {
 				plugin.set("UUID." + player.getUniqueId().toString(), player.getName().toLowerCase());
 
 				plugin.set("Player." + this.uuid.toString() + ".Name", player.getName());
-				plugin.set("Player." + this.uuid.toString() + ".Language", plugin.getConfigManager().getConfig().getString("Plugin.Default-Language"));
 				plugin.set("Player." + this.uuid.toString() + ".Prefix", "&7");
 				plugin.set("Player." + this.uuid.toString() + ".Toggle", true);
 				plugin.set("Player." + this.uuid.toString() + ".Friends", "[]");
