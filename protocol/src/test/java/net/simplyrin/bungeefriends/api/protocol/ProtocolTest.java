@@ -48,11 +48,39 @@ public class ProtocolTest {
 	}
 
 	@Test
-	public void commandAllowlistRejectsControlsAndUnlistedLabels() {
-		assertTrue(Protocol.allowedCommand("say hello", Collections.singletonList("say")));
-		assertFalse(Protocol.allowedCommand("op Alice", Collections.singletonList("say")));
-		assertFalse(Protocol.allowedCommand("/say hello", Collections.singletonList("say")));
-		assertFalse(Protocol.allowedCommand("say\nstop", Collections.singletonList("say")));
-		assertFalse(Protocol.allowedCommand("say hello", Collections.emptyList()));
+	public void rejectsRetiredAndUnknownMessageKinds() {
+		Message request = new Message(Protocol.REQUEST, UUID.randomUUID(), UUID.randomUUID(), "areFriends",
+				Protocol.OK, Collections.emptyList());
+		for (byte kind : new byte[] {0, 3, 5, -1}) {
+			try {
+				new Message(kind, request.id, request.actor, request.operation, request.status, request.values);
+				fail("Expected message kind rejection: " + kind);
+			} catch (IllegalArgumentException expected) { }
+			byte[] bytes = Protocol.encode(request);
+			bytes[1] = kind;
+			try { Protocol.decode(bytes); fail("Expected wire kind rejection: " + kind); }
+			catch (IllegalArgumentException expected) { }
+		}
+	}
+
+	@Test
+	public void remainingMessageKindsKeepTheirWireNumbersAndRoundTrip() {
+		assertEquals(1, Protocol.REQUEST);
+		assertEquals(2, Protocol.RESPONSE);
+		assertEquals(4, Protocol.EVENT);
+		for (byte kind : new byte[] {Protocol.REQUEST, Protocol.RESPONSE, Protocol.EVENT}) {
+			String operation = kind == Protocol.EVENT ? "partyWarp" : "areFriends";
+			Message message = new Message(kind, UUID.randomUUID(), UUID.randomUUID(), operation,
+					Protocol.OK, Collections.singletonList("value"));
+			byte[] bytes = Protocol.encode(message);
+			assertEquals(2, bytes[0]);
+			assertEquals(kind, bytes[1]);
+			Message decoded = Protocol.decode(bytes);
+			assertEquals(kind, decoded.kind);
+			assertEquals(message.id, decoded.id);
+			assertEquals(message.actor, decoded.actor);
+			assertEquals(operation, decoded.operation);
+			assertEquals(message.values, decoded.values);
+		}
 	}
 }

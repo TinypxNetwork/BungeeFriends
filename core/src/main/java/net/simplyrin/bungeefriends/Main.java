@@ -127,7 +127,6 @@ public class Main extends Plugin {
 		} catch (IOException e) {
 			this.getLogger().warning("Could not generate Hyphen-Guide.md: " + e.getMessage());
 		}
-		this.reloadPartyCmdSender();
 
 		this.friendCommand = new FriendCommand(this, "friend");
 		this.getProxy().getPluginManager().registerCommand(this, this.friendCommand);
@@ -351,28 +350,6 @@ public class Main extends Plugin {
 			this.getProxy().getPluginManager().registerListener(this, this.partyListener);
 		}
 		this.reloadCommandAliases();
-	}
-
-	private volatile Map<String, String> partyCmdSenderMap = new ConcurrentHashMap<>();
-
-	public void reloadPartyCmdSender() {
-		Map<String, String> mappings = new ConcurrentHashMap<>();
-
-		Configuration senderConfig = this.getConfigManager().getPartyCommandSenderConfig();
-		for (Object value : senderConfig.getList("Mappings")) {
-			if (!(value instanceof Map)) continue;
-			Map<?, ?> mapping = (Map<?, ?>) value;
-			Object rawLeader = mapping.get("Leader-Command");
-			Object rawMember = mapping.get("Member-Command");
-			if (rawLeader == null || rawMember == null) continue;
-			String leader = String.valueOf(rawLeader);
-			String member = String.valueOf(rawMember);
-
-			if (!leader.equals("") && !member.equals("")) {
-				mappings.put(leader, member);
-			}
-		}
-		this.partyCmdSenderMap = mappings;
 	}
 
 	public String getServerName(String serverName) {

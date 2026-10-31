@@ -156,12 +156,6 @@ public final class SpigotFriendsAPI implements FriendQueryApi, PartyQueryApi, Pl
 	public CompletableFuture<Void> setPartyPrivate(Player actor, boolean isPrivate) { return action(actor, "setPartyPrivate", Boolean.toString(isPrivate)); }
 	public CompletableFuture<Void> setPartyMute(Player actor, boolean muted) { return action(actor, "setPartyMute", Boolean.toString(muted)); }
 	public CompletableFuture<Void> sendPartyChat(Player actor, String message) { return action(actor, "partyChat", message); }
-	/** Completes when the proxy accepts command delivery, not when the target command finishes. */
-	public CompletableFuture<Boolean> executePartyCommand(Player leader, UUID target, String commandWithoutSlash) {
-		return map(plugin().request(leader, "executeCommand", id(target), commandWithoutSlash),
-				message -> "queued".equals(single(message)));
-	}
-
 	@Override public CompletableFuture<Page<Friend>> friends(UUID actor, int offset, int limit) {
 		return map(query(actor, "friends", pageArgs(offset, limit)), SpigotFriendsAPI::friendPage);
 	}

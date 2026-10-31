@@ -39,11 +39,9 @@ public class ConfigManagerFeatureTest {
 			assertEquals(36000, generated.getInt("Plugin.LuckPerms.Offline-Prefix-Cache-Ticks"));
 			assertEquals(40, generated.getInt("Plugin.LuckPerms.Offline-Prefix-Load-Timeout-Ticks"));
 			Configuration hyphen = ConfigManager.loadOrCreateConfig(folder.resolve("hyphen.yml").toFile(), "hyphen.yml");
-			Configuration sender = ConfigManager.loadOrCreateConfig(folder.resolve("party-command-sender.yml").toFile(), "party-command-sender.yml");
 			Configuration servers = ConfigManager.loadOrCreateConfig(folder.resolve("server-name-display.yml").toFile(), "server-name-display.yml");
 			Configuration friendList = ConfigManager.loadOrCreateConfig(folder.resolve("friend-list.yml").toFile(), "friend-list.yml");
 			assertTrue(hyphen.getBoolean("Enable"));
-			assertEquals("/join $args", ((java.util.Map<?, ?>) sender.getList("Mappings").get(0)).get("Member-Command"));
 			assertEquals(3, servers.getList("Rules").size());
 			assertEquals("yyyy-MM-dd HH:mm:ss", friendList.getString("Time-Format"));
 			generated.set("Plugin.Default-Language", "english");
@@ -62,7 +60,6 @@ public class ConfigManagerFeatureTest {
 			Files.deleteIfExists(path);
 			Files.deleteIfExists(folder.resolve("hyphen.yml"));
 			Files.deleteIfExists(folder.resolve("server-name-display.yml"));
-			Files.deleteIfExists(folder.resolve("party-command-sender.yml"));
 			Files.deleteIfExists(folder.resolve("friend-list.yml"));
 			Files.deleteIfExists(folder);
 		}

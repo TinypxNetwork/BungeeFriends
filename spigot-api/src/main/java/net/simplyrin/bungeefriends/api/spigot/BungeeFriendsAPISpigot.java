@@ -26,7 +26,6 @@ import net.simplyrin.bungeefriends.api.spigot.RequestLedger.Pending;
 public final class BungeeFriendsAPISpigot extends JavaPlugin implements PluginMessageListener, Listener {
 	private static BungeeFriendsAPISpigot instance;
 	private final RequestLedger pending = new RequestLedger();
-	private final Map<UUID, Long> deliveredCommands = new ConcurrentHashMap<>();
 	private final Map<UUID, Long> deliveredWarps = new ConcurrentHashMap<>();
 	private volatile boolean stopping;
 
@@ -37,7 +36,6 @@ public final class BungeeFriendsAPISpigot extends JavaPlugin implements PluginMe
 
 	@Override
 	public void onEnable() {
-		saveDefaultConfig();
 		pending.reopen();
 		stopping = false;
 		instance = this;
@@ -51,7 +49,6 @@ public final class BungeeFriendsAPISpigot extends JavaPlugin implements PluginMe
 	public void onDisable() {
 		stopping = true;
 		pending.close(new IllegalStateException("Spigot API was disabled"));
-		deliveredCommands.clear();
 		deliveredWarps.clear();
 		getServer().getMessenger().unregisterOutgoingPluginChannel(this, Protocol.CHANNEL);
 		getServer().getMessenger().unregisterIncomingPluginChannel(this, Protocol.CHANNEL, this);
@@ -131,23 +128,6 @@ public final class BungeeFriendsAPISpigot extends JavaPlugin implements PluginMe
 			return;
 		}
 		if (message.kind == Protocol.RESPONSE) pending.receive(message);
-		else if (message.kind == Protocol.COMMAND) deliverCommand(message);
-	}
-
-	private void deliverCommand(Message message) {
-		if (!"dispatchCommand".equals(message.operation) || message.values.size() != 2
-				|| !Protocol.isFresh(message, System.currentTimeMillis())) return;
-		UUID target;
-		try { target = UUID.fromString(message.values.get(0)); }
-		catch (IllegalArgumentException e) { return; }
-		Player targetPlayer = Bukkit.getPlayer(target);
-		if (targetPlayer == null || !targetPlayer.isOnline()) return;
-		String command = message.values.get(1);
-		if (!Protocol.allowedCommand(command, getConfig().getStringList("allowed-commands"))) return;
-		if (deliveredCommands.size() >= 2048)
-			deliveredCommands.entrySet().removeIf(entry -> entry.getValue() < System.currentTimeMillis());
-		if (deliveredCommands.size() >= 2048 || deliveredCommands.putIfAbsent(message.id, System.currentTimeMillis() + 60000) != null) return;
-		targetPlayer.performCommand(command);
 	}
 
 	private void deliverWarp(Message message) {

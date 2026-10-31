@@ -36,8 +36,6 @@ public class ConfigManager {
 	@Getter
 	private Configuration serverNameDisplayConfig;
 	@Getter
-	private Configuration partyCommandSenderConfig;
-	@Getter
 	private Configuration friendListConfig;
 
 	public ConfigManager(Main plugin) {
@@ -52,7 +50,6 @@ public class ConfigManager {
 		Config.saveConfig(this.config, config);
 		Config.saveConfig(this.hyphenConfig, new File(this.plugin.getDataFolder(), "hyphen.yml"));
 		Config.saveConfig(this.serverNameDisplayConfig, new File(this.plugin.getDataFolder(), "server-name-display.yml"));
-		Config.saveConfig(this.partyCommandSenderConfig, new File(this.plugin.getDataFolder(), "party-command-sender.yml"));
 		Config.saveConfig(this.friendListConfig, new File(this.plugin.getDataFolder(), "friend-list.yml"));
 	}
 
@@ -62,13 +59,11 @@ public class ConfigManager {
 		this.config = Config.getConfig(config, Charsets.UTF_8);
 		this.hyphenConfig = loadOrCreateConfig(new File(this.plugin.getDataFolder(), "hyphen.yml"), "hyphen.yml");
 		this.serverNameDisplayConfig = loadOrCreateConfig(new File(this.plugin.getDataFolder(), "server-name-display.yml"), "server-name-display.yml");
-		this.partyCommandSenderConfig = loadOrCreateConfig(new File(this.plugin.getDataFolder(), "party-command-sender.yml"), "party-command-sender.yml");
 		this.friendListConfig = loadOrCreateConfig(new File(this.plugin.getDataFolder(), "friend-list.yml"), "friend-list.yml");
 		this.ensureFeatureDefaults();
 		this.save();
 
 		this.plugin.reloadPartyFeatures();
-		this.plugin.reloadPartyCmdSender();
 		this.plugin.getPriority().update();
 	}
 
@@ -77,7 +72,6 @@ public class ConfigManager {
 		this.config = loadOrCreateConfig(config);
 		this.hyphenConfig = loadOrCreateConfig(new File(this.plugin.getDataFolder(), "hyphen.yml"), "hyphen.yml");
 		this.serverNameDisplayConfig = loadOrCreateConfig(new File(this.plugin.getDataFolder(), "server-name-display.yml"), "server-name-display.yml");
-		this.partyCommandSenderConfig = loadOrCreateConfig(new File(this.plugin.getDataFolder(), "party-command-sender.yml"), "party-command-sender.yml");
 		this.friendListConfig = loadOrCreateConfig(new File(this.plugin.getDataFolder(), "friend-list.yml"), "friend-list.yml");
 		this.ensureFeatureDefaults();
 		this.save();
@@ -108,8 +102,6 @@ public class ConfigManager {
 		for (String invalid : applyHyphenDefaults(this.hyphenConfig))
 			this.plugin.getLogger().warning("Invalid " + invalid + "; using default");
 		for (String invalid : applyServerNameDisplayDefaults(this.serverNameDisplayConfig))
-			this.plugin.getLogger().warning("Invalid " + invalid + "; using default");
-		for (String invalid : applyPartyCommandSenderDefaults(this.partyCommandSenderConfig))
 			this.plugin.getLogger().warning("Invalid " + invalid + "; using default");
 		for (String invalid : applyFriendListDefaults(this.friendListConfig))
 			this.plugin.getLogger().warning("Invalid " + invalid + "; using default");
@@ -182,27 +174,6 @@ public class ConfigManager {
 		return invalid;
 	}
 
-	static List<String> applyPartyCommandSenderDefaults(Configuration config) {
-		defaultValue(config, "Enable", true);
-		defaultValue(config, "Mappings", defaultPartyCommandMappings());
-		List<String> invalid = new ArrayList<>();
-		List<?> mappings = config.getList("Mappings");
-		for (int index = 0; index < mappings.size(); index++) {
-			Object value = mappings.get(index);
-			if (!(value instanceof Map)) {
-				invalid.add("Mappings[" + index + "] (expected a mapping)");
-				continue;
-			}
-			Map<?, ?> mapping = (Map<?, ?>) value;
-			Object leader = mapping.get("Leader-Command");
-			Object member = mapping.get("Member-Command");
-			if (leader == null || String.valueOf(leader).trim().isEmpty() || member == null
-					|| String.valueOf(member).trim().isEmpty())
-				invalid.add("Mappings[" + index + "] (leader or member command is empty)");
-		}
-		return invalid;
-	}
-
 	static List<String> applyFriendListDefaults(Configuration config) {
 		defaultValue(config, "Display-Only-Prefix-Color", false);
 		defaultValue(config, "Time-Format", "yyyy-MM-dd HH:mm:ss");
@@ -254,13 +225,6 @@ public class ConfigManager {
 		return rule;
 	}
 
-	private static List<Map<String, String>> defaultPartyCommandMappings() {
-		List<Map<String, String>> mappings = new ArrayList<>();
-		mappings.add(partyCommandMapping("/join", "/join $args"));
-		mappings.add(partyCommandMapping("/sw join", "/sw join $args"));
-		return mappings;
-	}
-
 	private static List<Map<String, Object>> defaultFriendListSort() {
 		List<Map<String, Object>> sort = new ArrayList<>();
 		sort.add(friendListSortItem("[ADMIN]", 1));
@@ -273,13 +237,6 @@ public class ConfigManager {
 		item.put("Prefix", prefix);
 		item.put("Priority", priority);
 		return item;
-	}
-
-	private static Map<String, String> partyCommandMapping(String leader, String member) {
-		Map<String, String> mapping = new LinkedHashMap<>();
-		mapping.put("Leader-Command", leader);
-		mapping.put("Member-Command", member);
-		return mapping;
 	}
 
 	private static void validateServerNameRules(Configuration config, List<String> invalid) {

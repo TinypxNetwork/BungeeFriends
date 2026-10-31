@@ -23,7 +23,7 @@ python scripts/verify_p2_artifacts.py
 | `api-contract` | `api-contract/target/BungeeFriends-API-Contract-3.0.0.jar` | 双端接口与 DTO，构建依赖，不单独部署。 |
 三个早期示例模块已从当前仓库移除；旧示例部署记录见 `P6_EXAMPLES.md`，不属于当前 Maven reactor。
 
-Maven 依赖方向：`bungee-api` → `core`、`protocol`、`api-contract`；`spigot-api` → `protocol`、`api-contract`；三个示例 → `spigot-api`。Spigot API 通过插件消息与 Bungee 侧通信。协议和契约类 shade 进双端 API JAR。
+Maven 依赖方向：`bungee-api` → `core`、`protocol`、`api-contract`；`spigot-api` → `protocol`、`api-contract`；历史查询示例 → `spigot-api`。Spigot API 通过插件消息与 Bungee 侧通信。协议和契约类 shade 进双端 API JAR。
 
 ## 与 P1 构建阻塞的关系
 

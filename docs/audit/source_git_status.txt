@@ -68,13 +68,10 @@ HEAD 1801c4ee8f5647de697f1de4163505df5ab4ece8
  D spigot-api/.gitignore
  M spigot-api/pom.xml
  D spigot-api/src/main/java/net/simplyrin/bungeefriends/api/spigot/BungeeFriendsAPISpigot.java
- D spigot-api/src/main/java/net/simplyrin/bungeefriends/api/spigot/PartyCmdSenderListener.java
  D spigot-api/src/main/java/net/simplyrin/bungeefriends/api/spigot/PartyWarpEventDispatcher.java
  D spigot-api/src/main/java/net/simplyrin/bungeefriends/api/spigot/SpigotFriendsAPI.java
  D spigot-api/src/main/java/net/simplyrin/bungeefriends/api/spigot/event/PartyWarpEvent.java
  D spigot-api/src/main/java/net/simplyrin/bungeefriends/api/spigot/example/ExamplePlugin.java
- D spigot-api/src/main/java/net/simplyrin/bungeefriends/api/spigot/example/PartyCmdSenderExample.java
- D spigot-api/src/main/java/net/simplyrin/bungeefriends/api/spigot/example/PartyCmdSenderSpigot.java
  D spigot-api/src/main/java/net/simplyrin/bungeefriends/api/spigot/test/PartyAPITestCommand.java
  D spigot-api/src/main/resources/GPL-3.0.txt
  D spigot-api/src/main/resources/LICENSE.md
@@ -133,17 +130,9 @@ HEAD 1801c4ee8f5647de697f1de4163505df5ab4ece8
 ?? core/src/main/java/net/_5h11p/bungeefriends/utils/PlayerManager.java
 ?? core/src/main/java/net/_5h11p/bungeefriends/utils/PrefixManager.java
 ?? core/src/main/java/net/_5h11p/bungeefriends/utils/StatusManager.java
-?? examples/party-cmd-example/pom.xml
-?? examples/party-cmd-example/src/main/java/net/_5h11p/bungeefriends/api/spigot/example/PartyCmdSenderExample.java
-?? examples/party-cmd-example/src/main/resources/plugin.yml
-?? examples/party-cmd-sender/pom.xml
-?? examples/party-cmd-sender/src/main/java/net/_5h11p/bungeefriends/api/spigot/example/PartyCmdSenderSpigot.java
-?? examples/party-cmd-sender/src/main/resources/config.yml
-?? examples/party-cmd-sender/src/main/resources/plugin.yml
 ?? examples/spigot-api-example/pom.xml
 ?? examples/spigot-api-example/src/main/java/net/_5h11p/bungeefriends/api/spigot/example/ExamplePlugin.java
 ?? examples/spigot-api-example/src/main/resources/plugin.yml
-?? spigot-api/src/main/java/net/_5h11p/bungeefriends/api/spigot/PartyCmdSenderListener.java
 ?? spigot-api/src/main/java/net/_5h11p/bungeefriends/api/spigot/PartyWarpEventDispatcher.java
 ?? spigot-api/src/main/java/net/_5h11p/bungeefriends/api/spigot/SpigotAPIPlugin.java
 ?? spigot-api/src/main/java/net/_5h11p/bungeefriends/api/spigot/SpigotFriendsAPI.java

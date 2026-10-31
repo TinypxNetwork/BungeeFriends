@@ -17,19 +17,6 @@ public class ProxyPolicyTest {
 	}
 
 	@Test
-	public void leaderMayTargetSamePartyAcrossServersOnlyWithPermission() {
-		UUID leader = UUID.randomUUID();
-		UUID member = UUID.randomUUID();
-		assertTrue(ProxyPolicy.canExecute(leader, member, leader, true, true, true, true));
-		assertFalse(ProxyPolicy.canExecute(leader, member, UUID.randomUUID(), true, true, true, true));
-		assertFalse(ProxyPolicy.canExecute(leader, member, leader, false, true, true, true));
-		assertFalse(ProxyPolicy.canExecute(leader, member, leader, true, false, true, true));
-		assertFalse(ProxyPolicy.canExecute(leader, member, leader, true, true, false, true));
-		assertFalse(ProxyPolicy.canExecute(leader, leader, leader, true, true, true, true));
-		assertFalse(ProxyPolicy.canExecute(leader, member, leader, true, true, true, false));
-	}
-
-	@Test
 	public void otherPartyReadNeedsAuthorization() {
 		UUID actor = UUID.randomUUID();
 		UUID target = UUID.randomUUID();

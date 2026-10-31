@@ -45,4 +45,3 @@ Plugin:
     Lobby-Server-Name-Contains: lobby
     Enable-Server-Blocklist: true
     Server-Blocklist: []
-  Bungee-Parties: {}

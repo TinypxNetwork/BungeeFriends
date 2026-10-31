@@ -1,6 +1,6 @@
 # Shared API Modules
 
-`protocol` contains the bounded wire format shared by proxy and Spigot endpoints. API 3 uses protocol v2; every proxy and backend endpoint must be upgraded together.
+`protocol` contains the bounded wire format shared by proxy and Spigot endpoints. API 3 uses protocol v2; every proxy and backend endpoint must be upgraded together. Valid message kinds are request 1, response 2, and event 4; kind 3 is retired and rejected.
 
 `api-contract` defines shared query/action interfaces, immutable DTOs, player status, and pagination. Its Maven coordinate is `net.simplyrin.bungeefriends.api:BungeeFriends-API-Contract:${project.version}`.
 

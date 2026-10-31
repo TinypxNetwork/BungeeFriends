@@ -1,5 +1,7 @@
 # BungeeFriends
 
+Cmd-Sender 自动命令转发及 API 命令代执行已移除。版本保持 3.0.0 / 协议 v2；依赖旧方法的插件需修改并重新编译，旧配置可手工清理，详见 [API 升级说明](docs/API.md#upgrade-after-command-forwarding-removal)。
+
 消息统一使用中文，从 `plugins/BungeeFriends/messages.yml` 读取自定义文案；通过 `/friend reload all` 或控制台 `/friendconsole reload all` 重载。旧 `lang/language` 功能已移除，旧语言文件不会自动导入，详见 [消息配置与升级说明](docs/MESSAGES.md)。
 
 当前 Fork 的迁移进度见 [主计划](docs/MIGRATION_PLAN.md)。双端 API 3.0.0 使用共享类型契约和协议 v2，详情见 [API 使用说明](docs/API.md) 与 [共享模块说明](docs/PROTOCOL_MODULE.md)。构建产物和部署边界见 [Maven 构建说明](docs/P2_BUILD.md)；真实代理/Spigot/MySQL 联调及最终发布验收尚未完成。

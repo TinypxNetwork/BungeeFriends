@@ -2,16 +2,16 @@
 
 > 审计日期：2026-10-20。相对路径以工作区根 `bfp/` 为准。此处是静态源码审计；运行行为尚未经过真实服务器验证。
 >
-> 精确逐文件/逐键清单见 `source_manifest.tsv`、`fork_baseline_manifest.tsv`、`source_git_status.txt`、`file_comparison.tsv`、`surface_inventory.tsv`、`license_headers.tsv`。可在 Fork 根运行 `python scripts/migration_snapshot.py` 和 `python scripts/migration_surface_inventory.py` 重建。源工作区若变化，重建清单并核对 SHA-256 后才能继续迁移。
+> 筛选后的逐文件/逐键清单见 `source_manifest.tsv`、`fork_baseline_manifest.tsv`、`source_git_status.txt`、`file_comparison.tsv`、`surface_inventory.tsv`、`license_headers.tsv`。清单已按当前保留能力筛选，保留条目的哈希未改写。历史生成脚本可用于重新审计来源，但不应直接覆盖这些已筛选记录。
 
 ## 1. 快照及比较口径
 
 | 项目 | 结果 |
 | --- | --- |
 | Fork 基线 | Git `bc22a63`，67 个跟踪文件；P0 文档提交为 `26a1c9b`。本阶段不修改核心业务源码。 |
-| 修改版来源 | Git `1801c4e` 加当前工作区，共 92 个非 `.git/`、非 `target/` 文件；`source_git_status.txt` 保存逐文件状态。 |
-| 与 Fork 对应 | 47 个“同领域但内容/结构变化”，2 个仅机械包名/主类变化，43 个在 Fork 中无直接对应路径。按来源另分为 48 个继承 Fork 候选、32 个修改版扩展/搬移、7 个工作区新增、2 个许可文本和 3 个生成物。分类只作导航，不代表无对应路径的文件全是新增功能。 |
-| 修改版工作区变化 | 与修改版 Git HEAD 相比：4 个字节不变、16 个机械包名/类名变化、62 个其他变动、10 个现有工作区新增文件。3 个 `dependency-reduced-pom.xml` 属 Maven 生成物，不能作为迁移源码。 |
+| 修改版来源 | Git `1801c4e` 加当前工作区，筛选后共 84 个非 `.git/`、非 `target/` 文件；`source_git_status.txt` 保存逐文件状态。 |
+| 与 Fork 对应 | 47 个“同领域但内容/结构变化”，2 个仅机械包名/主类变化，35 个在 Fork 中无直接对应路径。按来源另分为 48 个继承 Fork 候选、29 个修改版扩展/搬移、2 个工作区新增、2 个许可文本和 3 个生成物。分类只作导航，不代表无对应路径的文件全是新增功能。 |
+| 修改版工作区变化 | 筛选后与修改版 Git HEAD 相比：4 个字节不变、14 个机械包名/类名变化、61 个其他变动、5 个现有工作区新增文件。3 个 `dependency-reduced-pom.xml` 属 Maven 生成物，不能作为迁移源码。 |
 | 审计限制 | 文件内容哈希已固定；纯文本扫描提取的是候选接口/配置/消息键，需在对应阶段复核动态键、反射和运行时分支。 |
 
 ### 文件级取舍规则
@@ -35,9 +35,9 @@
 | YAML 与多表 MySQL | `main` 键值表 + YAML | `core/.../tools/MySQL.java` 七表；`CorePlugin` 异步写队列 | P3 重新实现映射与失败语义；仅支持新表结构，YAML 保留 | 建表、CRUD、重启读回、故障和停机刷盘 |
 | 性能与异步 | 简单共享线程池、同步/异步混用 | `ThreadPool.java`、`CorePlugin`、命令和监听器增加异步/缓存/延迟 | P3 建生命周期和调度约束，P4 随功能迁移 | 线程数、队列上限、超时和关服后无任务 |
 | 核心 Bungee API | 内部 `BungeeFriends.getAPI()` 工具接口 | `core/.../api/BungeeFriendsAPI.java`，好友/组队 CRUD 与详细 DTO | P5 新增外部 API，保留旧入口并定义线程/错误契约 | API 合约与宿主插件示例 |
-| 双端 API | 无 | `bungee-api`、`spigot-api`：插件消息通道及 Future | P5 迁移协议与两端实现，统一数据类型和错误模型 | 14 类请求契约，超时、离线、畸形/重复消息 |
+| 双端 API | 无 | `bungee-api`、`spigot-api`：插件消息通道及 Future | P5 迁移协议与两端实现，统一数据类型和错误模型 | 13 类请求契约，超时、离线、畸形/重复消息 |
 | Warp 事件 | 无跨端事件 | 核心 `PartyWarpEvent` + 两端 dispatcher/event | P4 建核心事件，P5 接跨服事件，明确投递与去重语义 | 单次触发、重复/延迟消息、玩家切服 |
-| 三个示例 | 无 | `examples/spigot-api-example`、`party-cmd-example`、`party-cmd-sender` | P6 迁移，示例仅用公开 API | 三个 JAR 可构建并在 P7 联调 |
+| 查询示例 | 无 | 历史 `examples/spigot-api-example` | 查询示例已归档 | 当前 API 查询按 P5/P7 联调 |
 | 语言 | Fork 多语言 | 修改版只含 `Chinese.yml`、`English.yml` | P4 内置中英文；旧翻译文件按计划边界处理 | 两种语言键一致、命令消息可显示 |
 
 ## 3. 命令、权限、配置和消息表面
@@ -46,7 +46,7 @@
 
 权限节点扫描有 17 个：8 个共有，新增 9 个：`friends.chat.staff`、`friends.command.api-test`、`friends.command.force-add`、`friends.command.lang-update`、`friends.command.tell-bypass`、`friends.limit.bypass`、`friends.notify.update`、`friends.party.hijack`、`friends.party.private`。它们的默认授权、管理员覆盖与控制台行为需要 P4/P5 验证，不能只复制常量。
 
-配置键扫描有 79 个：47 个共有、20 个修改版独有、12 个只在 Fork 出现。新增重点为 `Plugin.PartyWarp.*`、`Plugin.NoPartyWarp-Servers`、`Plugin.Party-Max-Size`、离线踢出/解散时间、LuckPerms 离线缓存/超时、`Enable-Status`、好友列表时间格式及新增别名开关。部分键是旧值迁移或动态前缀，不应把文本扫描结果直接当最终默认值；P4 要核对 `ConfigManager` 创建、重载与旧键迁移。
+筛选后配置键有 73 个：41 个共有、20 个修改版独有、12 个只在 Fork 出现。新增重点为 `Plugin.PartyWarp.*`、`Plugin.NoPartyWarp-Servers`、`Plugin.Party-Max-Size`、离线踢出/解散时间、LuckPerms 离线缓存/超时、`Enable-Status`、好友列表时间格式及新增别名开关。部分键是旧值迁移或动态前缀，不应把文本扫描结果直接当最终默认值；P4 要核对 `ConfigManager` 创建、重载与旧键迁移。
 
 中英文资源各扫描到 300 个层级键：212 个共有、87 个修改版新增、1 个 Fork 独有（`Chat.NeedInAParty`）。修改版中英文键集合一致。P4 需核对这些键的调用方与实际文本，避免删除仍被引用的 Fork 键。
 
@@ -71,10 +71,9 @@
 | 部分 | 修改版表面 | P5/P6 处置 |
 | --- | --- | --- |
 | Bungee 公开 API | `BungeeFriendsAPI` 主类及 `FriendInfo`/`PartyMemberInfo` DTO。清单中 33 个 public 方法名包含 DTO getter/setter；主接口含好友/组队查询与变更、私有队伍、详细列表。 | 明确 DTO 不可变性、线程、空值/异常；保留原工具入口。 |
-| Bungee 消息处理 | `BungeeAPIPlugin` 有 14 个请求类型：`getFriendList`、`getFriendDetailList`、`getFriendDetailListByName`、`getPartyMembers`、`getPartyMemberDetailList`、`getPartyMemberDetailListByName`、`getPartyMemberDetailListByUUID`、`areFriends`、`isInParty`、`isPartyLeader`、`isPartyPrivate`、`getOwner`、`addToParty`、`executeCommand`。 | 建版本化协议，逐项限定可调用者、参数、类型、大小、错误和响应。写操作特别审计权限。 |
+| Bungee 消息处理 | `BungeeAPIPlugin` 保留 13 个请求类型：`getFriendList`、`getFriendDetailList`、`getFriendDetailListByName`、`getPartyMembers`、`getPartyMemberDetailList`、`getPartyMemberDetailListByName`、`getPartyMemberDetailListByUUID`、`areFriends`、`isInParty`、`isPartyLeader`、`isPartyPrivate`、`getOwner`、`addToParty`。 | 建版本化协议，逐项限定可调用者、参数、类型、大小、错误和响应。写操作特别审计权限。 |
 | Spigot 公开 API | `SpigotFriendsAPI` 清单中 19 个 public 方法名包含 DTO getter；提供 Future 查询及 `sendCustomRequest`。 | 去掉不安全的裸类型转换；Future 在成功、拒绝、超时、玩家离线及插件停用时均结束。 |
-| 跨服命令 | `PartyCmdSenderListener` 和 Bungee `executeCommand`；当前 Bungee 侧只查目标是否属于某队。 | 验证发起者为目标队伍队长，支持队长切服后代理端校验，限定命令范围，消息去重。 |
-| 三个示例 | 基础 API、队长命令示例、监听配置命令的 sender 示例。 | P6 独立构建与部署说明；`List.of` 改为 Java 8 可用写法。 |
+| 查询示例 | 基础 API 查询示例，现已归档。 | 现行调用与部署说明以 API 文档为准。 |
 
 协议接收侧当前检查 `PluginMessageEvent` 发送者是 Server、接收者是玩家，但 JSON 类型强转、来源玩家/服务器状态和请求权限还需审计。Spigot `handleResponse` 将成功响应解包为 `data`，`SpigotFriendsAPI.getPartyMembers` 与 `areFriends` 却按完整 `Map` 解析，这两项已确认不一致。`sendCustomRequestByName` 的载体选择和所有写操作均需逐项限制，不能只凭携带消息的玩家身份授权。
 
@@ -109,6 +108,6 @@ P2 前需可用 Maven 依赖仓库或完整离线缓存；再运行相同构建�
 | D1 | 维护者取舍 | `/apitest` 是否只作为开发调试命令，不打进正式版本？默认建议仅开发环境提供；不影响 P2/P3。 |
 | D2 | 发布前复核 | Fork 根 LGPL 2.1 与原文件 LGPL v3 头并存；目前保持原样，按已约定原则推进，P6 核对分发文本。 |
 | D3 | 环境阻塞 | Maven 依赖下载权限/本地缓存不足；P2 构建验收必须解决。 |
-| D4 | P5 安全设计 | 双端写请求和跨服命令的权限策略/白名单具体边界需随协议设计确认，不能照搬现状。 |
+| D4 | P5 安全设计 | 双端玩家写请求的授权边界需随协议设计确认，不能照搬现状。 |
 
 本阶段未迁移业务功能，也未更改两个项目的源码、许可或插件描述符。下一阶段 P2 只处理结构与构建骨架。

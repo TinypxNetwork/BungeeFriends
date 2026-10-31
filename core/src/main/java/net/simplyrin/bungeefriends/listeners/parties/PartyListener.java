@@ -2,7 +2,6 @@ package net.simplyrin.bungeefriends.listeners.parties;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map.Entry;
 import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 
@@ -22,7 +21,6 @@ import net.simplyrin.bungeefriends.tools.ThreadPool;
 import net.simplyrin.bungeefriends.messages.MessageService;
 import net.simplyrin.bungeefriends.utils.PartyManager.PartyUtils;
 import net.simplyrin.bungeefriends.utils.TickDuration;
-import net.simplyrin.bungeefriends.utils.PartyCommandMatcher;
 
 /**
  * Created by SimplyRin on 2018/07/31.
@@ -97,51 +95,6 @@ public class PartyListener implements Listener {
 			} catch (NotJoinedException e) {
 			}
 			return;
-		}
-	}
-
-	@EventHandler
-	public void partyCmdSender(ChatEvent event) {
-		if (!event.isCommand() || !this.plugin.getConfigManager().getPartyCommandSenderConfig().getBoolean("Enable", true)
-				|| !(event.getSender() instanceof ProxiedPlayer)) {
-			return;
-		}
-
-		// party-command-sender.yml -> Mappings
-
-		String cmd = event.getMessage();
-
-		for (Entry<String, String> entry : this.plugin.getPartyCmdSenderMap().entrySet()) {
-			String key = entry.getKey();
-			String value = entry.getValue();
-
-			String gameId = PartyCommandMatcher.arguments(cmd, key);
-			if (gameId != null) {
-				String memberSend = value.replace("$args", gameId);
-
-				ProxiedPlayer player = (ProxiedPlayer) event.getSender();
-
-				PartyUtils myParties = this.plugin.getPartyManager().getPlayer(player);
-				PartyUtils partyLeader;
-				try {
-					partyLeader = myParties.getPartyLeader();
-				} catch (NotJoinedException e) {
-					return;
-				}
-				boolean isPartyLeader = player.getUniqueId().toString().equals(partyLeader.getUniqueId().toString());
-				if (!isPartyLeader) {
-					return;
-				}
-
-				for (String stringUniqueId : partyLeader.getParties()) {
-					UUID uniqueId = UUID.fromString(stringUniqueId);
-					ProxiedPlayer partyMember = this.plugin.getProxy().getPlayer(uniqueId);
-					if (partyMember != null) {
-						partyMember.chat(memberSend);
-					}
-				}
-				break;
-			}
 		}
 	}
 

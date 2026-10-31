@@ -18,7 +18,7 @@ public final class Protocol {
 	public static final int MAX_BYTES = 30000;
 	public static final byte REQUEST = 1;
 	public static final byte RESPONSE = 2;
-	public static final byte COMMAND = 3;
+	// Wire kind 3 is retired; keep the event number stable.
 	public static final byte EVENT = 4;
 	public static final byte OK = 0;
 	public static final byte INVALID = 1;
@@ -45,7 +45,8 @@ public final class Protocol {
 		}
 
 		private Message(byte kind, UUID id, UUID actor, long issuedAt, String operation, byte status, List<String> values) {
-			if (kind < REQUEST || kind > EVENT || id == null || actor == null || operation == null || values == null)
+			if ((kind != REQUEST && kind != RESPONSE && kind != EVENT)
+					|| id == null || actor == null || operation == null || values == null)
 				throw new IllegalArgumentException("Invalid protocol message");
 			this.kind = kind;
 			this.id = id;
@@ -125,15 +126,4 @@ public final class Protocol {
 		return message.issuedAt <= now + 5000 && now - message.issuedAt <= 30000;
 	}
 
-	public static boolean allowedCommand(String command, List<String> allowedLabels) {
-		if (command == null || allowedLabels == null || command.isEmpty() || command.length() > 256
-				|| command.charAt(0) == '/') return false;
-		for (int index = 0; index < command.length(); index++) {
-			if (Character.isISOControl(command.charAt(index))) return false;
-		}
-		String label = command.split(" ", 2)[0];
-		if (!label.matches("[A-Za-z0-9_:-]{1,64}")) return false;
-		for (String allowed : allowedLabels) if (allowed != null && label.equalsIgnoreCase(allowed.trim())) return true;
-		return false;
-	}
 }

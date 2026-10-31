@@ -282,32 +282,6 @@ The proxy-side in-process facade may complete with the underlying domain
 exception rather than `ApiException`; callers should handle the future
 exceptionally instead of matching only one exception class.
 
-## Party command delivery
-
-The Spigot facade exposes one additional operation:
-
-```java
-CompletableFuture<Boolean> executePartyCommand(
-    Player leader, UUID target, String commandWithoutSlash);
-```
-
-Example:
-
-```java
-api.executePartyCommand(leader, targetUuid, "say hello")
-   .thenAccept(queued -> getLogger().info("Accepted: " + queued));
-```
-
-The command must not begin with `/`. The operation requires the actor to still
-be the party leader, the target to be an online member, and the actor to have
-`friends.api.execute-command`. The command label must be present in
-`Allowed-Commands` in the proxy API configuration and in `allowed-commands` in
-the target Spigot API configuration. Both allow-lists are checked.
-
-`true` means the proxy accepted delivery to the target server. It does not
-confirm that the target server executed the command or that the command
-succeeded.
-
 ## PartyWarpEvent
 
 The scheduled warp notification is available on both endpoints:
@@ -336,8 +310,8 @@ teleport. The member list is immutable.
 ## Wire protocol and security boundary
 
 Normal consumers must use the typed facades and must not construct plugin
-messages. Internally, `bungeefriends:api` carries protocol v2 requests,
-responses, and command delivery; `bungeefriends:warp` carries warp events.
+messages. Internally, `bungeefriends:api` carries protocol v2 requests
+and responses; `bungeefriends:warp` carries warp events.
 Packets have a 30,000-byte limit, bounded values, timestamps, request IDs, and
 replay protection. Requests are authenticated against the carrier player and
 current server. A caller cannot put a different actor UUID into a Spigot
@@ -356,6 +330,30 @@ instead.
 - Replace `BungeeFriends.getAPI()`, `sendCustomRequest(...)`, and mutable
   `FriendUtils`/`PartyUtils` access with the typed interfaces.
 - Do not block the Bukkit primary thread on a future.
-- Configure both command allow-lists before using `executePartyCommand`.
 - Test endpoint startup, player disconnect, timeout, permission rejection, and
   proxy/backend version mismatch before production rollout.
+
+## Upgrade after command forwarding removal
+
+API 3.0.0 and wire protocol v2 are retained for this pre-release cleanup.
+Core command forwarding and `SpigotFriendsAPI.executePartyCommand` have been
+removed without compatibility stubs. Remove calls to that method and recompile
+consumer plugins; deploy the core and both endpoints from the same build.
+Legacy `executeCommand` requests receive `UNSUPPORTED`. Wire kind 3 is retired
+and rejected; request/response/event kinds remain 1/2/4. Party warp, leader
+server-switch following, and `PartyWarpEvent` remain available.
+
+The endpoints no longer create or load command allow-list configuration.
+Administrators may manually remove these unused files and keys:
+
+- `plugins/BungeeFriends/party-command-sender.yml`.
+- `plugins/BungeeFriends-BungeeAPI/config.yml` (`Allowed-Commands`).
+- `plugins/BungeeFriend-SpigotAPI/config.yml` (`allowed-commands`).
+- Old core keys `Plugin.Disable-PartyCmdSender`,
+  `Plugin.BungeeParties.PartyCmdSender` and its children, and the empty
+  `Plugin.Bungee-Parties` section.
+- The retired permission assignment `friends.api.execute-command`.
+
+Existing files are not automatically deleted. Unknown old keys in the core
+configuration may remain when that file is saved, but are no longer used.
+Keep `Plugin.Enable-Bungee-Parties`, which controls the entire party feature.

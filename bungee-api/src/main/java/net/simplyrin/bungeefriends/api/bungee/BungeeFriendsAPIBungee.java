@@ -1,11 +1,8 @@
 package net.simplyrin.bungeefriends.api.bungee;
 
-import java.io.File;
-import java.io.IOException;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.UUID;
@@ -17,9 +14,6 @@ import net.md_5.bungee.api.connection.Server;
 import net.md_5.bungee.api.event.PluginMessageEvent;
 import net.md_5.bungee.api.plugin.Listener;
 import net.md_5.bungee.api.plugin.Plugin;
-import net.md_5.bungee.config.Configuration;
-import net.md_5.bungee.config.ConfigurationProvider;
-import net.md_5.bungee.config.YamlConfiguration;
 import net.md_5.bungee.event.EventHandler;
 import net.simplyrin.bungeefriends.Main;
 import net.simplyrin.bungeefriends.api.contract.Friend;
@@ -30,13 +24,12 @@ import net.simplyrin.bungeefriends.api.protocol.Protocol;
 import net.simplyrin.bungeefriends.api.protocol.Protocol.Message;
 import net.simplyrin.bungeefriends.tools.ThreadPool;
 
-/** Authoritative proxy endpoint for protocol version 1. */
+/** Authoritative proxy endpoint for protocol version 2. */
 public final class BungeeFriendsAPIBungee extends Plugin implements Listener {
 	private final ReplayCache replies = new ReplayCache(2048, 60000);
 	private volatile boolean closed;
 	private Main core;
 	private ProxyApiService api;
-	private Configuration config;
 
 	@Override
 	public void onEnable() {
@@ -45,7 +38,6 @@ public final class BungeeFriendsAPIBungee extends Plugin implements Listener {
 		core = (Main) installed;
 		api = new ProxyApiService(core);
 		BungeeFriendsAPI.enable(api);
-		config = loadConfig();
 		closed = false;
 		getProxy().registerChannel(Protocol.CHANNEL);
 		getProxy().registerChannel(Protocol.WARP_CHANNEL);
@@ -60,22 +52,6 @@ public final class BungeeFriendsAPIBungee extends Plugin implements Listener {
 		getProxy().getPluginManager().unregisterListeners(this);
 		getProxy().unregisterChannel(Protocol.CHANNEL);
 		getProxy().unregisterChannel(Protocol.WARP_CHANNEL);
-	}
-
-	private Configuration loadConfig() {
-		if (!getDataFolder().exists() && !getDataFolder().mkdirs())
-			throw new IllegalStateException("Cannot create Bungee API data folder");
-		File file = new File(getDataFolder(), "config.yml");
-		try {
-			if (!file.exists()) {
-				Configuration defaults = new Configuration();
-				defaults.set("Allowed-Commands", new ArrayList<String>());
-				ConfigurationProvider.getProvider(YamlConfiguration.class).save(defaults, file);
-			}
-			return ConfigurationProvider.getProvider(YamlConfiguration.class).load(file);
-		} catch (IOException e) {
-			throw new IllegalStateException("Cannot load Bungee API config", e);
-		}
 	}
 
 	@EventHandler
@@ -103,9 +79,8 @@ public final class BungeeFriendsAPIBungee extends Plugin implements Listener {
 			UUID actor = request.actor;
 			String sourceName = source.getInfo().getName();
 			String serverName = sourceName;
-			boolean commandPermission = carrier.hasPermission("friends.api.execute-command");
 			ThreadPool.runAsync(() -> {
-				Message response = process(actor, commandPermission, request);
+				Message response = process(actor, request);
 				try { Protocol.encode(response); }
 				catch (IllegalArgumentException e) { response = reply(request, Protocol.ERROR, "Response exceeds protocol limits"); }
 				Message finalResponse = response;
@@ -118,30 +93,8 @@ public final class BungeeFriendsAPIBungee extends Plugin implements Listener {
 						return;
 					}
 					Server currentServer = current.getServer();
-					Message outgoing = finalResponse;
-					if ("executeCommand".equals(request.operation) && finalResponse.status == Protocol.OK) {
-						UUID targetId;
-						try { targetId = UUID.fromString(request.values.get(0)); }
-						catch (Exception e) { outgoing = reply(request, Protocol.INVALID, "Invalid command target"); targetId = null; }
-						if (targetId == null) {
-							replies.complete(request.id, outgoing);
-							send(currentServer, outgoing);
-							return;
-						}
-						ProxiedPlayer target = getProxy().getPlayer(targetId);
-						if (target == null || target.getServer() == null || !current.hasPermission("friends.api.execute-command")
-								|| !api.leader(actor) || !actor.equals(api.owner(targetId))
-								|| !Protocol.allowedCommand(request.values.get(1), config.getStringList("Allowed-Commands"))) {
-							outgoing = reply(request, Protocol.DENIED, "Command delivery no longer authorized");
-						} else {
-							Message delivery = new Message(Protocol.COMMAND, request.id, actor, "dispatchCommand", Protocol.OK,
-									Arrays.asList(targetId.toString(), request.values.get(1)));
-							if (!target.getServer().getInfo().sendData(Protocol.CHANNEL, Protocol.encode(delivery), false))
-								outgoing = reply(request, Protocol.ERROR, "Target server could not accept delivery");
-						}
-					}
-					replies.complete(request.id, outgoing);
-					send(currentServer, outgoing);
+					replies.complete(request.id, finalResponse);
+					send(currentServer, finalResponse);
 				});
 			});
 		} catch (RejectedExecutionException e) {
@@ -151,7 +104,7 @@ public final class BungeeFriendsAPIBungee extends Plugin implements Listener {
 		}
 	}
 
-	private Message process(UUID actor, boolean commandPermission, Message request) {
+	private Message process(UUID actor, Message request) {
 		try {
 			if (closed) return reply(request, Protocol.DENIED, "Proxy API is disabled");
 			switch (request.operation) {
@@ -216,15 +169,6 @@ public final class BungeeFriendsAPIBungee extends Plugin implements Listener {
 				requireArgs(request, 1);
 				api.chat(actor, request.values.get(0));
 				return successEmpty(request);
-			}
-			case "executeCommand": {
-				requireArgs(request, 2);
-				UUID target = UUID.fromString(request.values.get(0));
-				if (!commandPermission || !api.leader(actor)
-						|| !actor.equals(api.owner(target))
-						|| !Protocol.allowedCommand(request.values.get(1), config.getStringList("Allowed-Commands")))
-					return reply(request, Protocol.DENIED, "Target must be an online member of the leader's party");
-				return success(request, "queued");
 			}
 			default: return reply(request, Protocol.UNSUPPORTED, "Unknown operation");
 			}
