@@ -1,3 +1,15 @@
+# MySQL settings are read at startup. Restart the proxy after changing them.
+# Existing mysql.yml files are ignored; copy their values here manually.
+MySQL:
+  Enable: false
+  DebugMode: false
+  Username: ROOT
+  Password: PASSWORD
+  Address: localhost:3306
+  Database: bungeefriends
+  Timezone: UTC
+  UseSSL: false
+
 Plugin:
   Prefix: '&7[&cFriends&7] &r'
   Enable-Aliases:

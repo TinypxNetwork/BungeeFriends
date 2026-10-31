@@ -1,6 +1,7 @@
 package net.simplyrin.bungeefriends.utils;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 
 import java.io.File;
 import java.nio.file.Files;
@@ -11,6 +12,32 @@ import net.md_5.bungee.config.Configuration;
 import org.junit.Test;
 
 public class DataManagerTest {
+	@Test
+	public void initialDataPreservesPlayerDataWithoutCopyingMysqlSettings() throws Exception {
+		File file = Files.createTempFile("bungeefriends-initial-data-", ".yml").toFile();
+		Configuration source = new Configuration();
+		source.set("MySQL.Enable", true);
+		source.set("MySQL.Password", "connection-secret");
+		source.set("Plugin.Prefix", "prefix");
+		source.set("BungeeParties.Enable", true);
+		source.set("Name.alice", "id-1");
+		source.set("UUID.id-1", "Alice");
+		source.set("Player.id-1.Friends", Arrays.asList("id-2"));
+		source.set("Parties.id-1.Party-List", Arrays.asList("id-2"));
+		try {
+			DataManager.persist(DataManager.initialData(source), file);
+			Configuration data = DataManager.loadData(file);
+			for (String key : new String[] {"MySQL", "Plugin", "BungeeParties", "Name", "UUID"})
+				assertFalse(data.contains(key));
+			assertEquals(Arrays.asList("id-2"), data.getStringList("Player.id-1.Friends"));
+			assertEquals(Arrays.asList("id-2"), data.getStringList("Parties.id-1.Party-List"));
+			assertEquals("connection-secret", source.getString("MySQL.Password"));
+			assertEquals("id-1", source.getString("Name.alice"));
+		} finally {
+			Files.deleteIfExists(file.toPath());
+		}
+	}
+
 	@Test
 	public void existingPartySurvivesYamlReload() throws Exception {
 		File directory = Files.createTempDirectory("bungeefriends-yaml-").toFile();

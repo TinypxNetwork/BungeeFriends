@@ -10,6 +10,8 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 import org.junit.Test;
 
@@ -17,6 +19,63 @@ import net.md_5.bungee.config.Configuration;
 import net.simplyrin.bungeefriends.tools.Config;
 
 public class ConfigManagerFeatureTest {
+
+	@Test
+	public void newMainConfigUsesMysqlDefaultsAndLeavesLegacyFileUntouched() throws Exception {
+		Path folder = Files.createTempDirectory("bungeefriends-mysql-config-");
+		Path main = folder.resolve("config.yml");
+		Path legacy = folder.resolve("mysql.yml");
+		byte[] oldConfig = "Enable: true\nUsername: old-user\nPassword: old-password\n".getBytes(StandardCharsets.UTF_8);
+		try {
+			Files.write(legacy, oldConfig);
+			Configuration config = ConfigManager.loadOrCreateConfig(main.toFile());
+			ConfigManager.applyFeatureDefaults(config);
+			assertFalse(config.getBoolean("MySQL.Enable"));
+			assertFalse(config.getBoolean("MySQL.DebugMode"));
+			assertEquals("ROOT", config.getString("MySQL.Username"));
+			assertEquals("PASSWORD", config.getString("MySQL.Password"));
+			assertEquals("localhost:3306", config.getString("MySQL.Address"));
+			assertEquals("bungeefriends", config.getString("MySQL.Database"));
+			assertEquals("UTC", config.getString("MySQL.Timezone"));
+			assertFalse(config.getBoolean("MySQL.UseSSL"));
+			assertEquals(8, config.getSection("MySQL").getKeys().size());
+			assertTrue(java.util.Arrays.equals(oldConfig, Files.readAllBytes(legacy)));
+		} finally {
+			Files.deleteIfExists(main);
+			Files.deleteIfExists(legacy);
+			Files.deleteIfExists(folder);
+		}
+	}
+
+	@Test
+	public void mysqlSettingsInExistingMainConfigSurviveDefaultingAndReload() throws Exception {
+		Path path = Files.createTempFile("bungeefriends-mysql-config-", ".yml");
+		Map<String, Object> expected = new LinkedHashMap<>();
+		expected.put("Enable", true);
+		expected.put("DebugMode", true);
+		expected.put("Username", "friends-user");
+		expected.put("Password", "p:a#ss 'word");
+		expected.put("Address", "db.example:3307");
+		expected.put("Database", "friends_test");
+		expected.put("Timezone", "Asia/Shanghai");
+		expected.put("UseSSL", true);
+		try {
+			Configuration config = new Configuration();
+			for (Map.Entry<String, Object> entry : expected.entrySet())
+				config.set("MySQL." + entry.getKey(), entry.getValue());
+			Config.saveConfig(config, path.toFile());
+			Configuration reloaded = ConfigManager.loadOrCreateConfig(path.toFile());
+			ConfigManager.applyFeatureDefaults(reloaded);
+			Config.saveConfig(reloaded, path.toFile());
+			Configuration again = ConfigManager.loadOrCreateConfig(path.toFile());
+			for (Map.Entry<String, Object> entry : expected.entrySet())
+				assertEquals(entry.getKey(), entry.getValue(), again.get("MySQL." + entry.getKey()));
+			assertFalse(again.contains("Enable"));
+			assertFalse(again.contains("Password"));
+		} finally {
+			Files.deleteIfExists(path);
+		}
+	}
 
 	@Test
 	public void bundledTemplateCreatesExternalConfigAndKeepsExistingFile() throws Exception {

@@ -18,7 +18,7 @@
 
 1. 先取得**由当前源码构建的核心 JAR**，核对 `plugin.yml` 入口、构建时间和 SHA-256。P6 阶段已用 JDK 8 完成一次六模块 `clean test package`；部署前仍应按当前提交重新构建，不要沿用旧 `target/` JAR。
 2. 使用独立测试代理、两个可切换的后端服务器、三个测试账号和可重启的测试 MySQL。所有故障注入仅在测试环境执行。记录代理、数据库和操作系统日志。
-3. 先用 `mysql.yml` 的 `Enable: false` 运行 YAML 模式；备份插件数据目录后，用全新的测试数据库及 `Enable: true` 运行 MySQL 模式。两种模式**不会自动互相导入数据**，应分别初始化玩家并执行用例。每次切换模式都重启代理。
+3. 先用主 `config.yml` 的 `MySQL.Enable: false` 运行 YAML 模式；备份插件数据目录后，在同一文件的 `MySQL` 节填写全新测试数据库的连接参数并设置 `Enable: true`，再重启代理运行 MySQL 模式。旧 `mysql.yml` 不再读取，也不会自动导入其配置。两种模式**不会自动互相导入数据**，应分别初始化玩家并执行用例。每次切换模式都重启代理。
 4. 给 A、B、C 明确分配权限：普通玩家仅有基础命令权限，另准备 `friends.command.admin`、`friends.chat.staff`、`friends.command.force-add`、`friends.party.private`、`friends.party.hijack` 的授权账号。记录实际权限插件配置。
 5. 每项填写“通过/失败/阻塞”、实际表现、日志时间及证据位置。失败时记录使用的存储模式和操作顺序；不要仅凭聊天提示判断数据库状态。
 

@@ -2,7 +2,29 @@
 
 ## 范围与语义
 
-MySQL 模式只使用修改版的多表结构，不导入旧 `main` 表或 YAML 数据。切换存储前须自行备份；`mysql.yml: Enable: false` 继续使用 YAML。`Main` 对缺失字符串返回 `""`，对缺失列表返回空列表，对缺失布尔值返回 `false`；`StatusManager` 将缺失状态解释为 `Online`，组队管理器将缺失队伍解释为 `NONE`。列表按插入顺序保存 UUID 并去重。关系表是列表的唯一权威来源，玩家表中的旧文本列表列不再读写。
+MySQL 模式只使用修改版的多表结构，不导入旧 `main` 表或 YAML 数据。切换存储前须自行备份；主 `config.yml` 中的 `MySQL.Enable: false` 继续使用 YAML。`Main` 对缺失字符串返回 `""`，对缺失列表返回空列表，对缺失布尔值返回 `false`；`StatusManager` 将缺失状态解释为 `Online`，组队管理器将缺失队伍解释为 `NONE`。列表按插入顺序保存 UUID 并去重。关系表是列表的唯一权威来源，玩家表中的旧文本列表列不再读写。
+
+## MySQL 配置
+
+所有连接设置均位于 `plugins/BungeeFriends/config.yml` 的顶层 `MySQL` 节：
+
+```yaml
+MySQL:
+  Enable: false
+  DebugMode: false
+  Username: ROOT
+  Password: PASSWORD
+  Address: localhost:3306
+  Database: bungeefriends
+  Timezone: UTC
+  UseSSL: false
+```
+
+旧 `mysql.yml` 不再创建、读取或更新，也不会自动迁移或删除。升级前请将原文件的这 8 个值手工填写到主配置的 `MySQL` 节；未填写时使用上述默认值，默认关闭 MySQL。已有主配置中的 MySQL 设置会保留，缺失的键补齐默认值。
+
+这 8 项设置均在启动时生效。`/friend reload config` 和 `/friendconsole reload config` 只重新加载配置文件，不切换当前存储模式、不重连数据库，也不刷新本次启动使用的调试开关；修改后须重启代理。开启 MySQL 后连接失败会导致启动失败，不会自动回退到 YAML。主配置中的 MySQL 设置不会复制到新建的 `data.yml`。
+
+## 数据映射
 
 | YAML 逻辑键 | MySQL 表 / 列 | 缺失值 |
 | --- | --- | --- |

@@ -1,5 +1,7 @@
 # BungeeFriends
 
+MySQL 的全部配置现位于主 `config.yml` 的 `MySQL` 节。旧 `mysql.yml` 不再读取，也不会自动导入；升级时请手工复制原来的 8 个配置值，再重启代理。默认 `MySQL.Enable: false`，详见 [存储配置说明](docs/P3_STORAGE.md#mysql-配置)。
+
 Cmd-Sender 自动命令转发及 API 命令代执行已移除。版本保持 3.0.0 / 协议 v2；依赖旧方法的插件需修改并重新编译，旧配置可手工清理，详见 [API 升级说明](docs/API.md#upgrade-after-command-forwarding-removal)。
 
 消息统一使用中文，从 `plugins/BungeeFriends/messages.yml` 读取自定义文案；通过 `/friend reload all` 或控制台 `/friendconsole reload all` 重载。旧 `lang/language` 功能已移除，旧语言文件不会自动导入，详见 [消息配置与升级说明](docs/MESSAGES.md)。

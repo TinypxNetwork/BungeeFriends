@@ -108,6 +108,14 @@ public class ConfigManager {
 	}
 
 	static List<String> applyFeatureDefaults(Configuration config) {
+		defaultValue(config, "MySQL.Enable", false);
+		defaultValue(config, "MySQL.DebugMode", false);
+		defaultValue(config, "MySQL.Username", "ROOT");
+		defaultValue(config, "MySQL.Password", "PASSWORD");
+		defaultValue(config, "MySQL.Address", "localhost:3306");
+		defaultValue(config, "MySQL.Database", "bungeefriends");
+		defaultValue(config, "MySQL.Timezone", "UTC");
+		defaultValue(config, "MySQL.UseSSL", false);
 		defaultValue(config, "Plugin.Prefix", "&7[&cFriends&7] &r");
 		Map<String, Boolean> aliases = defaultAliases();
 		defaultValue(config, "Plugin.Enable-Aliases", aliases);

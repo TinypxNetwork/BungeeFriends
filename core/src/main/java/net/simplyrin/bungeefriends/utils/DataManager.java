@@ -42,17 +42,7 @@ public class DataManager {
 
 		File configF = new File(this.plugin.getDataFolder(), "data.yml");
 		if (!configF.exists()) {
-			try {
-				configF.createNewFile();
-			} catch (IOException e) {
-			}
-			Config.saveConfig(manager.getConfig(), configF);
-			this.config = loadData(configF);
-			this.config.set("Plugin", null);
-			this.config.set("BungeeParties", null);
-			this.config.set("UUID", null);
-			this.config.set("Name", null);
-
+			this.config = initialData(manager.getConfig());
 			this.save();
 
 			manager.getConfig().set("Player", null);
@@ -62,6 +52,16 @@ public class DataManager {
 
 		this.config = loadData(configF);
 
+	}
+
+	static Configuration initialData(Configuration source) {
+		Configuration data = new Configuration();
+		for (String key : source.getKeys()) {
+			if (key.equals("Plugin") || key.equals("BungeeParties") || key.equals("MySQL")
+					|| key.equals("UUID") || key.equals("Name")) continue;
+			data.set(key, source.get(key));
+		}
+		return data;
 	}
 
 	static Configuration loadData(File file) {

@@ -1,15 +1,10 @@
 package net.simplyrin.bungeefriends.utils;
 
-import java.io.File;
-import java.io.IOException;
 import java.sql.SQLException;
-
-import com.google.common.base.Charsets;
 
 import lombok.Getter;
 import net.md_5.bungee.config.Configuration;
 import net.simplyrin.bungeefriends.Main;
-import net.simplyrin.bungeefriends.tools.Config;
 import net.simplyrin.bungeefriends.tools.MySQL;
 import net.simplyrin.bungeefriends.tools.MySQL.Editor;
 
@@ -17,13 +12,14 @@ import net.simplyrin.bungeefriends.tools.MySQL.Editor;
 @Getter
 public class MySQLManager {
 	private final Main plugin;
-	private Configuration config;
+	private final Configuration config;
 	private Editor editor;
-	private boolean debugMode;
+	private final boolean debugMode;
 
 	public MySQLManager(Main plugin) {
 		this.plugin = plugin;
-		createConfig();
+		this.config = plugin.getConfigManager().getConfig().getSection("MySQL");
+		this.debugMode = config.getBoolean("DebugMode");
 		if (config.getBoolean("Enable")) {
 			MySQL mysql = new MySQL(plugin, config.getString("Username"), config.getString("Password"))
 					.setAddress(config.getString("Address"))
@@ -36,32 +32,6 @@ public class MySQLManager {
 				throw new IllegalStateException("MySQL startup failed; storage was not switched to YAML", e);
 			}
 		}
-	}
-
-	private void createConfig() {
-		File folder = plugin.getDataFolder();
-		if (!folder.exists() && !folder.mkdirs()) throw new IllegalStateException("Cannot create plugin data folder");
-		File file = new File(folder, "mysql.yml");
-		if (!file.exists()) {
-			try {
-				if (!file.createNewFile()) throw new IOException("Cannot create mysql.yml");
-			} catch (IOException e) {
-				throw new IllegalStateException("Cannot create mysql.yml", e);
-			}
-			config = Config.getConfig(file, Charsets.UTF_8);
-			config.set("Enable", false);
-			config.set("DebugMode", false);
-			config.set("Username", "ROOT");
-			config.set("Password", "PASSWORD");
-			config.set("Address", "localhost:3306");
-			config.set("Database", "bungeefriends");
-			config.set("Timezone", "UTC");
-			config.set("UseSSL", false);
-			Config.saveConfig(config, file);
-		}
-		config = Config.getConfig(file, Charsets.UTF_8);
-		if (config == null) throw new IllegalStateException("Cannot load mysql.yml");
-		debugMode = config.getBoolean("DebugMode");
 	}
 
 	public void close() {
