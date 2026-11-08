@@ -13,7 +13,6 @@ import net.md_5.bungee.api.event.ServerSwitchEvent;
 import net.md_5.bungee.api.plugin.Listener;
 import net.md_5.bungee.event.EventHandler;
 import net.simplyrin.bungeefriends.Main;
-import net.simplyrin.bungeefriends.commands.ChatCommand.Channel;
 import net.simplyrin.bungeefriends.exceptions.parties.NotJoinedException;
 import net.simplyrin.bungeefriends.messages.MessageFrame;
 import net.simplyrin.bungeefriends.messages.Messages;
@@ -66,12 +65,12 @@ public class PartyListener implements Listener {
 		ProxiedPlayer player = (ProxiedPlayer) event.getSender();
 
 		if (this.plugin.getChatCommand().isGlobalMessage(player.getUniqueId(), event.getMessage())) return;
-		Channel channel = this.plugin.getChatCommand().getChannels().get(player.getUniqueId());
+		String channel = this.plugin.getChatCommand().getChannels().get(player.getUniqueId());
 		if (channel == null) {
 			return;
 		}
 
-		if (channel.equals(Channel.PARTY)) {
+		if (channel.equalsIgnoreCase(net.simplyrin.bungeefriends.commands.ChatCommand.CHANNEL_PARTY)) {
 			PartyUtils myParties = this.plugin.getPartyManager().getPlayer(player);
 			if (!myParties.isJoinedParty()) {
 				event.setCancelled(true);
@@ -215,7 +214,6 @@ public class PartyListener implements Listener {
 			if (!current.isJoinedParty()) return;
 			try {
 				PartyUtils currentLeader = current.getPartyLeader();
-				if (!currentLeader.getUniqueId().equals(leaderId)) return;
 				currentLeader.remove(playerId);
 				List<String> recipients = new ArrayList<>(currentLeader.getParties());
 				recipients.add(currentLeader.getUniqueId().toString());

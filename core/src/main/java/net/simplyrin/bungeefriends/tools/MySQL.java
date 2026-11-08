@@ -156,6 +156,23 @@ public class MySQL {
 		private Editor() { }
 		public MySQL getMySQL() { return MySQL.this; }
 
+		/** Clears all persisted party state atomically at startup or feature shutdown. */
+		public synchronized void clearAllPartyData() {
+			try {
+				ensureConnected();
+				transaction(() -> {
+					try (Statement statement = connection.createStatement()) {
+						statement.executeUpdate("DELETE FROM bungeefriends_party_members");
+						statement.executeUpdate("DELETE FROM bungeefriends_party_requests");
+						statement.executeUpdate("DELETE FROM bungeefriends_party_moderators");
+						statement.executeUpdate("UPDATE bungeefriends_data SET party_current = 'NONE', party_list = NULL, party_requests = NULL, party_allinvite = FALSE, party_mute = FALSE, party_private = FALSE");
+					}
+				});
+			} catch (SQLException e) {
+				throw failure("party cleanup", "all", e);
+			}
+		}
+
 		public synchronized String get(String key) {
 			Key k = parse(key);
 			if (k.relation != null) return String.join(",&%$%&,", getList(key));

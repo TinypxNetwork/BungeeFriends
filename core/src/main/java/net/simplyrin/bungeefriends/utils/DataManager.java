@@ -54,6 +54,23 @@ public class DataManager {
 
 	}
 
+	/** Clears persisted party state on every proxy start. Party timers are in-memory. */
+	public synchronized void clearAllPartyData() {
+		if (this.config == null || this.config.getSection("Parties") == null) return;
+		for (String value : this.config.getSection("Parties").getKeys()) {
+			String path = "Parties." + value + ".";
+			this.config.set(path + "Currently-Joined-Party", "NONE");
+			this.config.set(path + "Party-List", new java.util.ArrayList<>());
+			this.config.set(path + "Requests", new java.util.ArrayList<>());
+			this.config.set(path + "RequestSentAt", null);
+			this.config.set(path + "Moderators", new java.util.ArrayList<>());
+			this.config.set(path + "AllInvite", false);
+			this.config.set(path + "Mute", false);
+			this.config.set(path + "Private", false);
+		}
+		this.save();
+	}
+
 	static Configuration initialData(Configuration source) {
 		Configuration data = new Configuration();
 		for (String key : source.getKeys()) {

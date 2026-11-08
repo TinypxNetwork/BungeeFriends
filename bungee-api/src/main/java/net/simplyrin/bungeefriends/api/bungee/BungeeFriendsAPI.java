@@ -20,9 +20,14 @@ import net.simplyrin.bungeefriends.tools.ThreadPool;
 public final class BungeeFriendsAPI implements FriendQueryApi, PartyQueryApi, PlayerQueryApi, FriendActions, PartyActions, PlayerActions {
 	private static volatile BungeeFriendsAPI instance;
 	private final ProxyApiService service;
+	private volatile boolean active = true;
 	private BungeeFriendsAPI(ProxyApiService service) { this.service = service; }
 	static void enable(ProxyApiService service) { instance = new BungeeFriendsAPI(service); }
-	static void disable() { instance = null; }
+	static void disable() {
+		BungeeFriendsAPI current = instance;
+		if (current != null) current.active = false;
+		instance = null;
+	}
 	public static BungeeFriendsAPI getInstance() {
 		BungeeFriendsAPI current = instance;
 		if (current == null) throw new IllegalStateException("BungeeFriends API is not enabled");
@@ -30,6 +35,10 @@ public final class BungeeFriendsAPI implements FriendQueryApi, PartyQueryApi, Pl
 	}
 	private <T> CompletableFuture<T> submit(Supplier<T> task) {
 		CompletableFuture<T> future = new CompletableFuture<>();
+		if (!active) {
+			future.completeExceptionally(new IllegalStateException("BungeeFriends API is disabled"));
+			return future;
+		}
 		try { ThreadPool.runAsync(() -> { try { future.complete(task.get()); } catch (Throwable error) { future.completeExceptionally(error); } }); }
 		catch (RuntimeException error) { future.completeExceptionally(error); }
 		return future;

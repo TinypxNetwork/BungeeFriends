@@ -1,9 +1,14 @@
 package net.simplyrin.bungeefriends.listeners;
 
 import java.util.HashMap;
+import java.util.Collections;
+import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 import net.md_5.bungee.api.connection.ProxiedPlayer;
+import net.md_5.bungee.api.ChatColor;
+import net.md_5.bungee.api.chat.TextComponent;
 import net.md_5.bungee.api.event.ChatEvent;
 import net.md_5.bungee.api.event.PlayerDisconnectEvent;
 import net.md_5.bungee.api.event.PostLoginEvent;
@@ -11,12 +16,14 @@ import net.md_5.bungee.api.event.ServerSwitchEvent;
 import net.md_5.bungee.api.plugin.Listener;
 import net.md_5.bungee.event.EventHandler;
 import net.simplyrin.bungeefriends.Main;
-import net.simplyrin.bungeefriends.commands.ChatCommand.Channel;
 import net.simplyrin.bungeefriends.messages.MessageFrame;
 import net.simplyrin.bungeefriends.messages.Messages;
 import net.simplyrin.bungeefriends.messages.Permissions;
 import net.simplyrin.bungeefriends.utils.FriendManager.FriendUtils;
 import net.simplyrin.bungeefriends.messages.MessageService;
+import net.simplyrin.bungeefriends.utils.MessageBuilder;
+import net.simplyrin.bungeefriends.utils.MessageFormatter;
+import net.simplyrin.bungeefriends.utils.MessageOrder;
 
 /**
  * Created by SimplyRin on 2018/07/03.
@@ -26,6 +33,7 @@ import net.simplyrin.bungeefriends.messages.MessageService;
  * copyright: Copyright (c) 2021 SimplyRin
  */
 public class EventListener implements Listener {
+	private final Set<UUID> silentStatusSessions = ConcurrentHashMap.newKeySet();
 
 	private Main plugin;
 
@@ -40,6 +48,8 @@ public class EventListener implements Listener {
 		FriendUtils myFriends = this.plugin.getFriendManager().getPlayer(player);
 		boolean hidden = this.plugin.getBoolean("Plugin.Enable-Status") && this.plugin.getStatusManager().getStatus(player.getUniqueId())
 				== net.simplyrin.bungeefriends.utils.StatusManager.Status.APPEAR_OFFLINE;
+		if (hidden) silentStatusSessions.add(player.getUniqueId());
+		else silentStatusSessions.remove(player.getUniqueId());
 
 		this.plugin.set("Player." + player.getUniqueId().toString() + ".Name", player.getName());
 
@@ -58,9 +68,19 @@ public class EventListener implements Listener {
 		for (UUID requester : this.plugin.getPendingFriendRequesters(player.getUniqueId())) {
 			FriendUtils requesterFriends = this.plugin.getFriendManager().getPlayer(requester);
 			String createdAt = this.plugin.getFriendRequestCreatedAt(requester, player.getUniqueId());
-				this.plugin.infoFramed(player, this.plugin.getMessageService().format("Requests.Entry",
-					"name", requesterFriends.getDisplayNameFor(player.getUniqueId()),
-					"time", createdAt == null || createdAt.isEmpty() ? "?" : createdAt), MessageFrame.MessageId.FRIEND_REQUEST_REMINDER);
+			TextComponent accept = MessageBuilder.get(MessageOrder.withoutLeadingLineBreak(this.plugin.getMessageService().getString("Add.Accept.Prefix")),
+					"/friend accept " + requesterFriends.getName(), ChatColor.GREEN, this.plugin.getMessageService().getString("Add.Accept.Message"), true);
+			TextComponent deny = MessageBuilder.get(this.plugin.getMessageService().getString("Add.Deny.Prefix"),
+					"/friend deny " + requesterFriends.getName(), ChatColor.GREEN, this.plugin.getMessageService().getString("Add.Deny.Message"), true);
+			TextComponent ignore = MessageBuilder.get(this.plugin.getMessageService().getString("Add.Ignore.Prefix"),
+					"/friend ignore add " + requesterFriends.getName(), ChatColor.GREEN, this.plugin.getMessageService().getString("Add.Ignore.Message"), true);
+			TextComponent actions = MessageBuilder.append(new TextComponent(), accept,
+					MessageBuilder.get("&r &8- &r", null, ChatColor.DARK_GRAY, null, false), deny,
+					MessageBuilder.get("&r &8- &r", null, ChatColor.DARK_GRAY, null, false), ignore);
+			MessageOrder.sendPlayer(this.plugin, player, this.plugin.getMessageService(), "Friend-Request-Received",
+					MessageFrame.MessageId.FRIEND_REQUEST_REMINDER,
+					MessageFormatter.values("displayName", requesterFriends.getDisplayNameFor(player.getUniqueId())),
+					Collections.singletonMap("@actions", MessageOrder.Block.components(Collections.singletonList(actions), true)), Collections.emptySet());
 		}
 	}
 
@@ -70,10 +90,10 @@ public class EventListener implements Listener {
 		this.plugin.set("Player." + player.getUniqueId() + ".LastOnline", String.valueOf(System.currentTimeMillis()));
 		this.plugin.getStatusCommand().cancel(player.getUniqueId());
 		FriendUtils myFriends = this.plugin.getFriendManager().getPlayer(player);
-		boolean hidden = this.plugin.getBoolean("Plugin.Enable-Status") && this.plugin.getStatusManager().getStatus(player.getUniqueId())
-				== net.simplyrin.bungeefriends.utils.StatusManager.Status.APPEAR_OFFLINE;
+		boolean hidden = silentStatusSessions.contains(player.getUniqueId());
 
 		this.previousServer.put(player.getUniqueId().toString(), null);
+		silentStatusSessions.remove(player.getUniqueId());
 
 		for (ProxiedPlayer target : this.plugin.getProxy().getPlayers()) {
 			if (!player.equals(target)) {
@@ -103,14 +123,13 @@ public class EventListener implements Listener {
 		ProxiedPlayer player = (ProxiedPlayer) event.getSender();
 
 		if (this.plugin.getChatCommand().isGlobalMessage(player.getUniqueId(), event.getMessage())) return;
-		Channel channel = this.plugin.getChatCommand().getChannels().get(player.getUniqueId());
+		String channel = this.plugin.getChatCommand().getChannels().get(player.getUniqueId());
 		if (channel == null) {
 			return;
 		}
 
-		if (channel == Channel.STAFF || channel == Channel.ADMIN) {
-			if (channel == Channel.ADMIN ? !player.hasPermission(Permissions.ADMIN)
-					: !player.hasPermission(Permissions.STAFF_CHAT) && !player.hasPermission(Permissions.ADMIN)) {
+		if (!channel.equalsIgnoreCase(net.simplyrin.bungeefriends.commands.ChatCommand.CHANNEL_PARTY)) {
+			if (!this.plugin.getChatCommand().canUseChannel(player, channel)) {
 				event.setCancelled(true);
 				this.plugin.getChatCommand().getChannels().remove(player.getUniqueId());
 				this.plugin.infoFramed(player, this.plugin.getMessageService().getString("Chat.No-Permission"), MessageFrame.MessageId.CHAT_NO_PERMISSION);
@@ -120,12 +139,12 @@ public class EventListener implements Listener {
 
 			FriendUtils myFriends = plugin.getFriendManager().getPlayer(player);
 			for (ProxiedPlayer oPlayer : this.plugin.getProxy().getPlayers()) {
-				if (channel == Channel.ADMIN ? oPlayer.hasPermission(Permissions.ADMIN)
-						: oPlayer.hasPermission(Permissions.STAFF_CHAT) || oPlayer.hasPermission(Permissions.ADMIN)) {
+				if (this.plugin.getChatCommand().canReceiveChannel(oPlayer, channel)
+						|| (channel.equalsIgnoreCase("Staff") && oPlayer.hasPermission(Permissions.ADMIN))) {
 					MessageService messages = this.plugin.getMessageService();
 
-					String prefix = messages.getString(channel == Channel.ADMIN ? "Chat.Channels.Admin" : "Chat.Channels.Staff");
-					this.plugin.info(oPlayer, prefix + " > " + myFriends.getDisplayName() + "&f: " + event.getMessage());
+					String prefix = this.plugin.getChatCommand().getChannelDisplay(channel);
+					this.plugin.info(oPlayer, prefix + " > " + myFriends.getDisplayNameFor(oPlayer.getUniqueId()) + "&f: " + event.getMessage());
 				}
 			}
 			return;
@@ -154,9 +173,7 @@ public class EventListener implements Listener {
 			return;
 		}
 
-		if (!previousServer.equals(server)
-				&& (!this.plugin.getBoolean("Plugin.Enable-Status") || this.plugin.getStatusManager().getStatus(player.getUniqueId())
-						!= net.simplyrin.bungeefriends.utils.StatusManager.Status.APPEAR_OFFLINE)) {
+		if (!previousServer.equals(server) && !silentStatusSessions.contains(player.getUniqueId())) {
 			for (String friends : myFriends.getFriends()) {
 				if (this.plugin.getBoolean("Plugin.Enable-Server-Switch-Notifier")
 						&& this.plugin.areFriendNotificationsEnabled(UUID.fromString(friends))) {

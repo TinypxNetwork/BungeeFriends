@@ -99,8 +99,10 @@ final class ProxyApiService {
         requireFriend(actor, target);
         if (nickname == null) nickname = "";
         nickname = nickname.trim();
-        if (nickname.length() > 255 || nickname.chars().anyMatch(Character::isISOControl))
-            throw new IllegalArgumentException("Nickname must be at most 255 characters and contain no control characters");
+        int maxLength = core.getConfigManager().getConfig().getInt("Plugin.Friend.Max-Nickname-Length", 16);
+        if (maxLength < 1 || maxLength > 255) maxLength = 16;
+        if (nickname.length() > maxLength || nickname.chars().anyMatch(Character::isISOControl))
+            throw new IllegalArgumentException("Nickname must be at most " + maxLength + " characters and contain no control characters");
         FriendUtils targetInfo = friend(target);
         if (nickname.isEmpty() || nickname.equalsIgnoreCase(targetInfo.getName())) core.clearFriendNickname(actor, target);
         else core.setFriendNickname(actor, target, nickname);
@@ -119,6 +121,7 @@ final class ProxyApiService {
     void setPartyInvites(UUID actor, boolean enabled) { party(actor).setEnabledReceiveRequest(enabled); }
     void setStatus(UUID actor, PlayerStatus status) {
         if (status == null) throw new IllegalArgumentException("Status is required");
+        if (!core.getBoolean("Plugin.Enable-Status")) throw new IllegalStateException("Status feature is disabled");
         core.getStatusManager().setStatus(actor, net.simplyrin.bungeefriends.utils.StatusManager.Status.valueOf(status.name()));
     }
     void invite(UUID actor, UUID target) throws Exception {

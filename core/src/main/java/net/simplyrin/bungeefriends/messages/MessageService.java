@@ -11,6 +11,8 @@ import java.nio.file.StandardCopyOption;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.Collection;
+import java.util.Collections;
 import java.util.function.BooleanSupplier;
 import java.util.logging.Logger;
 
@@ -95,6 +97,11 @@ public final class MessageService {
 
 	public List<String> getOrder(String name) {
 		return MessageOrder.resolve(selected, builtIn, name, logger::warning);
+	}
+
+	public Collection<String> getSectionKeys(String key) {
+		Configuration section = selected.getSection(key);
+		return section == null ? Collections.emptySet() : section.getKeys();
 	}
 
 	public String format(String key, Object... entries) {

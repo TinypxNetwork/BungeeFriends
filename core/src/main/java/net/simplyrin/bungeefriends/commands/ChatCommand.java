@@ -1,6 +1,7 @@
 package net.simplyrin.bungeefriends.commands;
 
 import java.util.Map;
+import java.util.Locale;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.TimeUnit;
@@ -26,7 +27,7 @@ public class ChatCommand extends Command {
 
 	private Main plugin;
 	@Getter
-	private Map<UUID, Channel> channels = new ConcurrentHashMap<>();
+	private Map<UUID, String> channels = new ConcurrentHashMap<>();
 	private final Map<UUID, GlobalMessage> globalMessages = new ConcurrentHashMap<>();
 
 	private static final class GlobalMessage {
@@ -53,9 +54,9 @@ public class ChatCommand extends Command {
 		this.plugin = plugin;
 	}
 
-	public enum Channel {
-		ALL, PARTY, STAFF, ADMIN
-	}
+	public static final String CHANNEL_ALL = "All";
+	public static final String CHANNEL_PARTY = "Party";
+	private static final String LEGACY_CHANNEL_ALL_CHAT = "AllChat";
 
 	@Override
 	public void execute(CommandSender sender, String[] args) {
@@ -81,10 +82,20 @@ public class ChatCommand extends Command {
 					this.plugin.infoFramed(player, messages.getString("Chat.NeedInAParty"), MessageFrame.MessageId.CHAT_NEED_PARTY);
 					return;
 				}
-				this.channels.put(player.getUniqueId(), Channel.PARTY);
+				this.channels.put(player.getUniqueId(), CHANNEL_PARTY);
 				this.plugin.infoFrame(player, MessageFrame.MessageId.CHAT_UPDATED, MessageFrame.MessageId.CHAT_COMMAND_MESSAGES);
 				this.plugin.info(player, messages.format("Chat.Update", "channel", messages.getString("Chat.Channels.Party")));
 				this.plugin.infoFrame(player, MessageFrame.MessageId.CHAT_UPDATED, MessageFrame.MessageId.CHAT_COMMAND_MESSAGES);
+				return;
+			}
+			String configured = getConfiguredChannel(args[0]);
+			if (configured != null) {
+				if (!canUseChannel(player, configured)) {
+					this.plugin.infoFramed(player, messages.getString("Chat.No-Permission"), MessageFrame.MessageId.CHAT_NO_PERMISSION);
+					return;
+				}
+				this.channels.put(player.getUniqueId(), configured);
+				this.plugin.infoFramed(player, messages.format("Chat.Update", "channel", getChannelDisplay(configured)), MessageFrame.MessageId.CHAT_UPDATED);
 				return;
 			}
 			if (args[0].equalsIgnoreCase("staff") || args[0].equalsIgnoreCase("s")) {
@@ -92,7 +103,7 @@ public class ChatCommand extends Command {
 					this.plugin.infoFramed(player, messages.getString("Chat.No-Permission"), MessageFrame.MessageId.CHAT_NO_PERMISSION);
 					return;
 				}
-				this.channels.put(player.getUniqueId(), Channel.STAFF);
+				this.channels.put(player.getUniqueId(), "Staff");
 				this.plugin.infoFrame(player, MessageFrame.MessageId.CHAT_UPDATED, MessageFrame.MessageId.CHAT_COMMAND_MESSAGES);
 				this.plugin.info(player, messages.format("Chat.Update", "channel", messages.getString("Chat.Channels.Staff")));
 				this.plugin.infoFrame(player, MessageFrame.MessageId.CHAT_UPDATED, MessageFrame.MessageId.CHAT_COMMAND_MESSAGES);
@@ -103,7 +114,7 @@ public class ChatCommand extends Command {
 					this.plugin.infoFramed(player, messages.getString("Chat.No-Permission"), MessageFrame.MessageId.CHAT_NO_PERMISSION);
 					return;
 				}
-				this.channels.put(player.getUniqueId(), Channel.ADMIN);
+				this.channels.put(player.getUniqueId(), "Admin");
 				this.plugin.infoFramed(player, messages.format("Chat.Update", "channel", messages.getString("Chat.Channels.Admin")),
 						MessageFrame.MessageId.CHAT_UPDATED);
 				return;
@@ -113,6 +124,33 @@ public class ChatCommand extends Command {
 		this.plugin.infoFrame(player, MessageFrame.MessageId.CHAT_USAGE, MessageFrame.MessageId.CHAT_COMMAND_MESSAGES);
 		this.plugin.info(player, messages.getString("Chat.Usage"));
 		this.plugin.infoFrame(player, MessageFrame.MessageId.CHAT_USAGE, MessageFrame.MessageId.CHAT_COMMAND_MESSAGES);
+	}
+
+	public boolean canUseChannel(ProxiedPlayer player, String channel) {
+		return player.hasPermission(Permissions.ADMIN) || player.hasPermission(getChannelPermission(channel));
+	}
+
+	public boolean canReceiveChannel(ProxiedPlayer player, String channel) {
+		return player.hasPermission(getChannelPermission(channel));
+	}
+
+	public String getChannelPermission(String channel) {
+		return "friends.chat." + channel.toLowerCase(Locale.ROOT);
+	}
+
+	public String getChannelDisplay(String channel) {
+		String display = plugin.getMessageService().getString("Chat.Channels." + channel);
+		return display == null || display.isEmpty() ? channel : display;
+	}
+
+	private String getConfiguredChannel(String input) {
+		for (String key : plugin.getMessageService().getSectionKeys("Chat.Channels")) {
+			if (key.equalsIgnoreCase(CHANNEL_ALL) || key.equalsIgnoreCase(CHANNEL_PARTY)
+					|| key.equalsIgnoreCase("Staff") || key.equalsIgnoreCase("Admin")
+					|| key.equalsIgnoreCase(LEGACY_CHANNEL_ALL_CHAT)) continue;
+			if (key.equalsIgnoreCase(input)) return key;
+		}
+		return null;
 	}
 
 }

@@ -117,6 +117,8 @@ public class Main extends Plugin {
 		this.partyWarpManager = new PartyWarpManager(this);
 
 		this.mySQLManager = new MySQLManager(this);
+		this.isEnabledMySQL = this.mySQLManager.getConfig().getBoolean("Enable");
+		this.clearAllPartyData();
 
 		this.priority = new Priority(this);
 		this.priority.update();
@@ -142,8 +144,6 @@ public class Main extends Plugin {
 		this.getProxy().getPluginManager().registerListener(this, this.eventListener);
 
 		this.replyTargetMap = new ConcurrentHashMap<>();
-		this.isEnabledMySQL = this.mySQLManager.getConfig().getBoolean("Enable");
-
 		if (this.getProxy().getPluginManager().getPlugin("LuckPerms") != null
 				&& this.configManager.getConfig().getBoolean("Plugin.Enable-LuckPerms-API")) {
 			try {
@@ -326,6 +326,9 @@ public class Main extends Plugin {
 
 	public void reloadPartyFeatures() {
 		if (!this.configManager.getConfig().getBoolean("Plugin.Enable-Bungee-Parties")) {
+			this.clearAllPartyData();
+			if (this.partyWarpManager != null) this.partyWarpManager.cancelAll();
+			this.cancelPartyExpiryTasks();
 			if (this.partyCommand != null) this.getProxy().getPluginManager().unregisterCommand(this.partyCommand);
 			if (this.chatCommand != null) this.getProxy().getPluginManager().unregisterCommand(this.chatCommand);
 			if (this.partyListener != null) this.getProxy().getPluginManager().unregisterListener(this.partyListener);
@@ -350,6 +353,27 @@ public class Main extends Plugin {
 			this.getProxy().getPluginManager().registerListener(this, this.partyListener);
 		}
 		this.reloadCommandAliases();
+	}
+
+	public void clearAllPartyData() {
+		if (this.isEnabledMySQL && this.mySQLManager.getEditor() != null) {
+			this.mySQLManager.getEditor().clearAllPartyData();
+		} else if (this.dataManager != null) {
+			this.dataManager.clearAllPartyData();
+		}
+	}
+
+	private void cancelPartyExpiryTasks() {
+		synchronized (this.expiryTasks) {
+			java.util.Iterator<Map.Entry<String, ScheduledTask>> iterator = this.expiryTasks.entrySet().iterator();
+			while (iterator.hasNext()) {
+				Map.Entry<String, ScheduledTask> entry = iterator.next();
+				if (entry.getKey().startsWith("party:") || entry.getKey().startsWith("party-")) {
+					entry.getValue().cancel();
+					iterator.remove();
+				}
+			}
+		}
 	}
 
 	public String getServerName(String serverName) {

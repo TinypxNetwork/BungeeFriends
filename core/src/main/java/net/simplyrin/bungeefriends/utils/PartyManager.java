@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Collections;
 import java.util.UUID;
+import java.util.concurrent.TimeUnit;
 
 import net.md_5.bungee.api.connection.ProxiedPlayer;
 import net.simplyrin.bungeefriends.Main;
@@ -135,12 +136,12 @@ public class PartyManager {
 			}
 
 			MessageService messages = plugin.getMessageService();
-			plugin.info(myParties.getUniqueId(), messages.getString("Chat.Channels.Party") + " > " + myFriends.getDisplayName() + "&f: " + text);
+			plugin.info(myParties.getUniqueId(), messages.getString("Chat.Channels.Party") + " > " + myFriends.getDisplayNameFor(myParties.getUniqueId()) + "&f: " + text);
 
 			for (String uniqueId : myParties.getParties()) {
 				PartyUtils member = plugin.getPartyManager().getPlayer(uniqueId);
 				MessageService targetMessages = plugin.getMessageService();
-				plugin.info(member.getPlayer(), targetMessages.getString("Chat.Channels.Party") + " > " + myFriends.getDisplayName() + "&f: " + text);
+				plugin.info(member.getPlayer(), targetMessages.getString("Chat.Channels.Party") + " > " + myFriends.getDisplayNameFor(member.getUniqueId()) + "&f: " + text);
 			}
 		}
 
@@ -445,11 +446,42 @@ public class PartyManager {
 			}
 
 			List<String> requests = plugin.getStringList("Parties." + this.uuid.toString() + ".Requests");
+			long now = System.currentTimeMillis();
+			boolean invalidRequestRemoved = false;
+			for (String request : new ArrayList<>(requests)) {
+				UUID requestId;
+				try { requestId = UUID.fromString(request); }
+				catch (IllegalArgumentException invalidRequest) {
+					requests.remove(request);
+					invalidRequestRemoved = true;
+					continue;
+				}
+				String created = plugin.getPartyRequestCreatedAt(this.uuid, requestId);
+				try {
+					if (now - Long.parseLong(created) > 60_000L) {
+						plugin.changePartyRequest(this.uuid, requestId, false);
+						plugin.cancelExpiry("party:" + this.uuid + ":" + requestId);
+					}
+				} catch (NumberFormatException ignored) {
+					plugin.changePartyRequest(this.uuid, requestId, false);
+					plugin.cancelExpiry("party:" + this.uuid + ":" + requestId);
+				}
+			}
+			if (invalidRequestRemoved) {
+				plugin.set("Parties." + this.uuid + ".Requests", requests);
+				if (!plugin.isEnabledMySQL()) plugin.getDataManager().save();
+			}
+			requests = plugin.getStringList("Parties." + this.uuid.toString() + ".Requests");
 			if (requests.size() >= 5) throw new FailedInvitingException("Exceptions.Too-Many-Invites");
 			if (requests.contains(uuid.toString())) {
 				throw new FailedInvitingException("Exceptions.Already.Invited");
 			}
 			plugin.changePartyRequest(this.uuid, uuid, true);
+			final UUID leaderId = this.uuid;
+			plugin.scheduleExpiry("party:" + leaderId + ":" + uuid, () -> {
+				try { plugin.getPartyManager().getPlayer(leaderId).removeRequest(uuid); }
+				catch (Exception ignored) { }
+			}, 1, TimeUnit.MINUTES);
 			return this;
 			}
 		}

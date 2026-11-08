@@ -144,12 +144,13 @@ public final class BungeeFriendsAPIBungee extends Plugin implements Listener {
 			case "ignore": requireArgs(request, 1); api.ignore(actor, UUID.fromString(request.values.get(0))); return successEmpty(request);
 			case "unignore": requireArgs(request, 1); api.unignore(actor, UUID.fromString(request.values.get(0))); return successEmpty(request);
 			case "setRequestEnabled": requireArgs(request, 1); api.setFriendRequests(actor, parseBoolean(request.values.get(0))); return successEmpty(request);
-			case "setFriendNickname": requireArgs(request, 2); api.setFriendNickname(actor, UUID.fromString(request.values.get(0)), request.values.get(1)); return successEmpty(request);
+			case "setFriendNickname": requireArgs(request, 2); requirePermission(actor, "friends.command.main"); api.setFriendNickname(actor, UUID.fromString(request.values.get(0)), request.values.get(1)); return successEmpty(request);
 			case "setBestFriend": requireArgs(request, 2); api.setBestFriend(actor, UUID.fromString(request.values.get(0)), parseBoolean(request.values.get(1))); return successEmpty(request);
 			case "setFriendNotificationsEnabled": requireArgs(request, 1); api.setFriendNotificationsEnabled(actor, parseBoolean(request.values.get(0))); return successEmpty(request);
 			case "setPartyInviteEnabled": requireArgs(request, 1); api.setPartyInvites(actor, parseBoolean(request.values.get(0))); return successEmpty(request);
 			case "setStatus": {
 				requireArgs(request, 1);
+				requirePermission(actor, "friends.command.main");
 				try { api.setStatus(actor, net.simplyrin.bungeefriends.api.contract.PlayerStatus.valueOf(request.values.get(0))); }
 				catch (IllegalArgumentException e) { throw new IllegalArgumentException("Unknown status"); }
 				return successEmpty(request);
@@ -163,7 +164,7 @@ public final class BungeeFriendsAPIBungee extends Plugin implements Listener {
 			case "promotePartyModerator": requireArgs(request, 1); api.promote(actor, UUID.fromString(request.values.get(0))); return successEmpty(request);
 			case "demotePartyModerator": requireArgs(request, 1); api.demote(actor, UUID.fromString(request.values.get(0))); return successEmpty(request);
 			case "disbandParty": requireArgs(request, 0); api.disband(actor); return successEmpty(request);
-			case "setPartyPrivate": requireArgs(request, 1); api.setPrivate(actor, parseBoolean(request.values.get(0))); return successEmpty(request);
+			case "setPartyPrivate": requireArgs(request, 1); requirePermission(actor, "friends.party.private"); api.setPrivate(actor, parseBoolean(request.values.get(0))); return successEmpty(request);
 			case "setPartyMute": requireArgs(request, 1); api.setMute(actor, parseBoolean(request.values.get(0))); return successEmpty(request);
 			case "partyChat": {
 				requireArgs(request, 1);
@@ -174,10 +175,19 @@ public final class BungeeFriendsAPIBungee extends Plugin implements Listener {
 			}
 		} catch (IllegalArgumentException e) {
 			return reply(request, Protocol.INVALID, e.getMessage());
+		} catch (IllegalStateException e) {
+			getLogger().warning("API request denied (" + request.operation + "): " + e.getMessage());
+			return reply(request, Protocol.DENIED, e.getMessage() == null ? "Operation denied" : e.getMessage());
 		} catch (Exception e) {
 			getLogger().warning("API request failed (" + request.operation + "): " + e.getMessage());
 			return reply(request, Protocol.ERROR, "Proxy operation failed");
 		}
+	}
+
+	private void requirePermission(UUID actor, String permission) {
+		ProxiedPlayer player = getProxy().getPlayer(actor);
+		if (player == null || (!player.hasPermission(permission) && !player.hasPermission("friends.command.admin")))
+			throw new IllegalStateException("Permission denied");
 	}
 
 	private static String fingerprint(String serverName, byte[] bytes) {

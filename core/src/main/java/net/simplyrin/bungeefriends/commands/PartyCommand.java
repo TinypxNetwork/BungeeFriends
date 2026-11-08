@@ -58,7 +58,7 @@ public class PartyCommand extends Command implements TabExecutor {
 		if (!plugin.getBoolean("Plugin.Enable-Tab-Complete") || args == null || args.length == 0) return matches;
 		String input = args[args.length - 1] == null ? "" : args[args.length - 1].toLowerCase(java.util.Locale.ROOT);
 		if (args.length == 1) {
-			for (String command : new String[] {"invite", "leave", "list", "remove", "kick", "promote", "demote", "transfer", "disband", "accept", "hijack", "setting", "warp", "toggle", "chat", "kickoffline", "help"})
+			for (String command : new String[] {"invite", "leave", "list", "remove", "kick", "promote", "demote", "transfer", "disband", "accept", "hijack", "setting", "private", "mute", "warp", "toggle", "chat", "kickoffline", "help"})
 				if (command.startsWith(input) && (!command.equals("hijack") || sender.hasPermission(Permissions.ADMIN) || sender.hasPermission(Permissions.PARTY_HIJACK))) matches.add(command);
 			if (!matches.isEmpty() || input.isEmpty()) return matches;
 			return playerMatches(sender, input);
@@ -103,7 +103,11 @@ public class PartyCommand extends Command implements TabExecutor {
 		if (args.length > 0) {
 			if (args[0].equalsIgnoreCase("invite")) {
 				if (args.length > 1) {
-					this.invite(player, myParties, args[1]);
+					if (args.length > 6) {
+						this.plugin.infoFramed(player, messages.getString("Invite.Usage"), MessageFrame.MessageId.PARTY_INVITE_USAGE);
+						return;
+					}
+					for (int i = 1; i < args.length; i++) this.invite(player, myParties, args[i]);
 					return;
 				}
 				this.plugin.infoFramed(player, messages.getString("Invite.Usage"), MessageFrame.MessageId.PARTY_INVITE_USAGE);
@@ -124,19 +128,21 @@ public class PartyCommand extends Command implements TabExecutor {
 					return;
 				}
 
-				PartyUtils partyLeader = myParties.leaveCurrentParty();
+				PartyUtils partyLeader = myParties.getPartyLeader();
+				List<String> partyMembers = new ArrayList<>(partyLeader.getParties());
+				myParties.leaveCurrentParty();
 				MessageService leaderMessages = this.plugin.getMessageService();
 
 				this.plugin.infoFramed(player, messages.getString("Leave.You-Left"), MessageFrame.MessageId.PARTY_LEFT);
 
-				if (myParties.getParties().size() > 0) {
-					this.plugin.infoFramed(partyLeader.getPlayer(), leaderMessages.format("Leave.Player-Left", "displayName", myParties.getDisplayName()),
+				if (!partyMembers.isEmpty()) {
+					this.plugin.infoFramed(partyLeader.getPlayer(), leaderMessages.format("Leave.Player-Left", "displayName", myParties.getDisplayNameFor(partyLeader.getUniqueId())),
 							MessageFrame.MessageId.PARTY_PLAYER_LEFT);
 
-					for (String partyPlayerUniqueId : myParties.getParties()) {
+					for (String partyPlayerUniqueId : partyMembers) {
 						ProxiedPlayer partyPlayer = this.plugin.getProxy().getPlayer(partyPlayerUniqueId);
 						MessageService partyMessages = this.plugin.getMessageService();
-						this.plugin.infoFramed(partyPlayer, partyMessages.format("Leave.Player-Left", "displayName", myParties.getDisplayName()),
+						this.plugin.infoFramed(partyPlayer, partyMessages.format("Leave.Player-Left", "displayName", myParties.getDisplayNameFor(UUID.fromString(partyPlayerUniqueId))),
 								MessageFrame.MessageId.PARTY_PLAYER_LEFT);
 					}
 				}
@@ -473,6 +479,12 @@ public class PartyCommand extends Command implements TabExecutor {
 				return;
 			}
 
+			if (args[0].equalsIgnoreCase("private") || args[0].equalsIgnoreCase("mute")) {
+				String[] settingArgs = new String[] {"setting", args[0]};
+				this.async(sender, settingArgs);
+				return;
+			}
+
 			if (args[0].equalsIgnoreCase("setting")) {
 				if (args.length == 1 || args[1].equalsIgnoreCase("help")) {
 					MessageOrder.sendPlayer(this.plugin, player, messages, "Party-Setting-Help", MessageFrame.MessageId.PARTY_SETTING_HELP,
@@ -492,7 +504,7 @@ public class PartyCommand extends Command implements TabExecutor {
 						this.plugin.infoFramed(player, messages.getString("Disband.Must-Leader"), MessageFrame.MessageId.PARTY_MUST_LEADER);
 						return;
 					}
-					if (moderatorMute && !settingsParty.isPartyModerator(player.getUniqueId())) {
+					if (moderatorMute && !myParties.isPartyOwner() && !settingsParty.isPartyModerator(player.getUniqueId())) {
 						this.plugin.infoFramed(player, messages.getString("Disband.Must-Leader"), MessageFrame.MessageId.PARTY_MUST_LEADER);
 						return;
 					}

@@ -489,6 +489,10 @@ public class FriendCommand extends Command implements TabExecutor {
 								this.plugin.infoFramed(player, messages.format("Cant-Find", "name", args[2]), MessageFrame.MessageId.PLAYER_NOT_FOUND);
 								return;
 							}
+							if (target.equals(player.getUniqueId())) {
+								this.plugin.infoFramed(player, messages.getString("Block.Self"), MessageFrame.MessageId.BLOCK_SELF);
+								return;
+							}
 							FriendUtils targetFriends = this.plugin.getFriendManager().getPlayer(target);
 
 							try {
