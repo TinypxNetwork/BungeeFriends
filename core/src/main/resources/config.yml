@@ -11,7 +11,6 @@ MySQL:
   UseSSL: false
 
 Plugin:
-  Prefix: '&7[&cFriends&7] &r'
   Enable-Aliases:
     /msg: true
     /tell: true

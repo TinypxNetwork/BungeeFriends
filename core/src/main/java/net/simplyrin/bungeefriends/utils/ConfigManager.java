@@ -116,7 +116,6 @@ public class ConfigManager {
 		defaultValue(config, "MySQL.Database", "bungeefriends");
 		defaultValue(config, "MySQL.Timezone", "UTC");
 		defaultValue(config, "MySQL.UseSSL", false);
-		defaultValue(config, "Plugin.Prefix", "&7[&cFriends&7] &r");
 		Map<String, Boolean> aliases = defaultAliases();
 		defaultValue(config, "Plugin.Enable-Aliases", aliases);
 		for (Map.Entry<String, Boolean> alias : aliases.entrySet())

@@ -601,10 +601,6 @@ public class Main extends Plugin {
 		synchronized (this.dataManager) { return this.dataManager.getConfig().getString("Parties." + owner + ".RequestSentAt." + target); }
 	}
 
-	public String getPrefix() {
-		return this.configManager.getConfig().getString("Plugin.Prefix");
-	}
-
 	public String getString(String key) {
 		if (this.isEnabledMySQL && (key.startsWith("Player.") || key.startsWith("Parties.") || key.startsWith("Name.") || key.startsWith("UUID."))) {
 			if (this.getMySQLManager().isDebugMode()) {
@@ -708,7 +704,7 @@ public class Main extends Plugin {
 	@SuppressWarnings("deprecation")
 	public void info(String args) {
 		for (String line : MessageBuilder.splitLines(args)) {
-			this.getProxy().getConsole().sendMessage(ChatColor.translateAlternateColorCodes('&', "&7[&cBungeeFriends&7] &r" + line));
+			this.getProxy().getConsole().sendMessage(ChatColor.translateAlternateColorCodes('&', line));
 		}
 	}
 
@@ -725,7 +721,7 @@ public class Main extends Plugin {
 			return;
 		}
 		for (String line : MessageBuilder.splitLines(args)) {
-			player.sendMessage(ChatColor.translateAlternateColorCodes('&', this.getPrefix() + line));
+			player.sendMessage(ChatColor.translateAlternateColorCodes('&', line));
 		}
 	}
 
@@ -826,7 +822,7 @@ public class Main extends Plugin {
 			return;
 		}
 		for (TextComponent line : MessageBuilder.splitLines(args)) {
-			player.sendMessage(MessageBuilder.get(this.getPrefix()), line);
+			player.sendMessage(line);
 		}
 	}
 

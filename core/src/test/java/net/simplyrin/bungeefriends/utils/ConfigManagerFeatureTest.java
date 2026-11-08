@@ -87,7 +87,7 @@ public class ConfigManagerFeatureTest {
 			}
 			Configuration generated = ConfigManager.loadOrCreateConfig(path.toFile());
 			assertTrue(Files.exists(path));
-			assertEquals("&7[&cFriends&7] &r", generated.getString("Plugin.Prefix"));
+			assertFalse(generated.contains("Plugin.Prefix"));
 			assertFalse(generated.contains("Plugin.Default-Language"));
 			assertTrue(generated.getBoolean("Plugin.Enable-Aliases./pl"));
 			assertTrue(generated.getBoolean("Plugin.Enable-Aliases./ac"));
@@ -104,13 +104,11 @@ public class ConfigManagerFeatureTest {
 			assertEquals(3, servers.getList("Rules").size());
 			assertEquals("yyyy-MM-dd HH:mm:ss", friendList.getString("Time-Format"));
 			generated.set("Plugin.Default-Language", "english");
-			generated.set("Plugin.Prefix", "custom");
 			generated.set("Name.alice", "id-1");
 			generated.set("UUID.id-1", "Alice");
 			Config.saveConfig(generated, path.toFile());
 			byte[] before = Files.readAllBytes(path);
 			Configuration existing = ConfigManager.loadOrCreateConfig(path.toFile());
-			assertEquals("custom", existing.getString("Plugin.Prefix"));
 			assertEquals("english", existing.getString("Plugin.Default-Language"));
 			assertEquals("id-1", existing.getString("Name.alice"));
 			assertEquals("Alice", existing.getString("UUID.id-1"));

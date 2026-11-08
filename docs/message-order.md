@@ -14,7 +14,7 @@ it, or add a new message key elsewhere in the same file and reference it here.
 Repeated keys print repeatedly. An empty list suppresses the whole output,
 including its hyphen border.
 
-Use `@blank` to insert an empty chat line without the plugin prefix. Add it
+Use `@blank` to insert an empty chat line. Add it
 more than once for multiple blank lines. For example:
 
 ```yaml
@@ -78,4 +78,4 @@ placed. Party list keys and custom keys can use `%size%`, `%leader%`,
 Message files without `Message-Order` use the bundled order while
 keeping their custom message strings. Invalid keys or block names log a
 warning and use the bundled order. `hyphen.yml` still controls the single pair
-of separators around each output. Existing per-line prefix behavior is kept.
+of separators around each output.

@@ -88,7 +88,6 @@ config-key	Plugin.PartyWarp.Game-Servers	source-only	-	src/main/java/net/_5h11p/
 config-key	Plugin.PartyWarp.Initial-Delay	source-only	-	src/main/java/net/_5h11p/bungeefriends/commands/PartyCommand.java	P3/P4: map and check default	default, reload and YAML/MySQL mode test
 config-key	Plugin.PartyWarp.Member-Interval	source-only	-	src/main/java/net/_5h11p/bungeefriends/commands/PartyCommand.java	P3/P4: map and check default	default, reload and YAML/MySQL mode test
 config-key	Plugin.PartyWarp.Normal-Servers	source-only	-	src/main/java/net/_5h11p/bungeefriends/utils/ConfigManager.java	P3/P4: map and check default	default, reload and YAML/MySQL mode test
-config-key	Plugin.Prefix	shared	src/main/java/net/simplyrin/bungeefriends/Main.java	src/main/java/net/_5h11p/bungeefriends/CorePlugin.java	P3/P4: map and check default	default, reload and YAML/MySQL mode test
 config-key	Plugin.Send-Remove-Target-Message	source-only	-	src/main/java/net/_5h11p/bungeefriends/commands/FriendCommand.java	P3/P4: map and check default	default, reload and YAML/MySQL mode test
 config-key	Plugin.ServerName	shared	src/main/java/net/simplyrin/bungeefriends/Main.java	src/main/java/net/_5h11p/bungeefriends/CorePlugin.java	P3/P4: map and check default	default, reload and YAML/MySQL mode test
 config-key	Plugin.ServerName.	shared	src/main/java/net/simplyrin/bungeefriends/Main.java	src/main/java/net/_5h11p/bungeefriends/CorePlugin.java	P3/P4: map and check default	default, reload and YAML/MySQL mode test
