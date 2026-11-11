@@ -309,6 +309,10 @@ public class PartyManager {
 			return plugin.getFriendManager().getPlayer(this.uuid).getDisplayName();
 		}
 
+		public String getDisplayNameFor(UUID viewer) {
+			return plugin.getFriendManager().getPlayer(this.uuid).getDisplayNameFor(viewer);
+		}
+
 		public void promote(ProxiedPlayer player) throws NotJoinedException {
 			this.promote(player.getUniqueId());
 		}

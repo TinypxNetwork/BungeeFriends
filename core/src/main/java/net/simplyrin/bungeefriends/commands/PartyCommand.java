@@ -128,7 +128,13 @@ public class PartyCommand extends Command implements TabExecutor {
 					return;
 				}
 
-				PartyUtils partyLeader = myParties.getPartyLeader();
+				PartyUtils partyLeader;
+				try {
+					partyLeader = myParties.getPartyLeader();
+				} catch (NotJoinedException e) {
+					this.plugin.infoFramed(player, messages.getString("No-Joined-The-Party"), MessageFrame.MessageId.NO_JOINED_PARTY);
+					return;
+				}
 				List<String> partyMembers = new ArrayList<>(partyLeader.getParties());
 				myParties.leaveCurrentParty();
 				MessageService leaderMessages = this.plugin.getMessageService();
