@@ -61,6 +61,7 @@ public class MessageServiceTest {
 		assertEquals("自定义权限提示", messages.getString("No-Permission"));
 		assertEquals("未知", messages.getString("List.Unknown"));
 		assertTrue(messages.getString("Console-Only").contains("控制台"));
+		assertEquals("&c组队召集暂不可用，请稍后重试。", messages.getString("Warp.External-Unavailable"));
 		assertEquals(text, new String(Files.readAllBytes(file), StandardCharsets.UTF_8));
 		assertFalse(Files.exists(folder.resolve("Language")));
 	}

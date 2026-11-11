@@ -433,10 +433,6 @@ public class PartyCommand extends Command implements TabExecutor {
 				}
 				if (!this.plugin.getPartyWarpManager().confirmOrPrompt(player, myParties, messages)) return;
 
-				this.frame(player, MessageFrame.MessageId.WARP_SUMMON);
-				this.plugin.info(player, messages.format("Warp.Summon", "displayName", myParties.getDisplayName()));
-				this.frame(player, MessageFrame.MessageId.WARP_SUMMON);
-
 				this.plugin.getPartyWarpManager().startWarp(player, myParties, true);
 				return;
 			}

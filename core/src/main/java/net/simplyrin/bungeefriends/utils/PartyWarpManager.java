@@ -9,10 +9,14 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicLong;
+import java.util.function.Consumer;
+import java.util.logging.Level;
 
 import net.md_5.bungee.api.connection.ProxiedPlayer;
+import net.md_5.bungee.api.plugin.Event;
 import net.simplyrin.bungeefriends.Main;
 import net.simplyrin.bungeefriends.api.event.PartyWarpEvent;
+import net.simplyrin.bungeefriends.api.event.PartyWarpRequestEvent;
 import net.simplyrin.bungeefriends.messages.MessageFrame;
 import net.simplyrin.bungeefriends.tools.ThreadPool;
 import net.simplyrin.bungeefriends.messages.MessageService;
@@ -20,17 +24,28 @@ import net.simplyrin.bungeefriends.utils.PartyManager.PartyUtils;
 
 public class PartyWarpManager {
 	private final Main plugin;
+	private final Consumer<Event> eventBus;
 	private final ConcurrentHashMap<UUID, Confirmation> confirmations = new ConcurrentHashMap<>();
 	private final ConcurrentHashMap<UUID, Long> generations = new ConcurrentHashMap<>();
+	private final ConcurrentHashMap<UUID, UUID> requestIds = new ConcurrentHashMap<>();
 	private final AtomicLong nextGeneration = new AtomicLong();
 	private final ConcurrentHashMap<UUID, Set<String>> tasks = new ConcurrentHashMap<>();
 	private volatile boolean closed;
 
-	public PartyWarpManager(Main plugin) { this.plugin = plugin; }
+	public PartyWarpManager(Main plugin) {
+		this(plugin, event -> plugin.getProxy().getPluginManager().callEvent(event));
+	}
+
+	/** The supplied event bus must finish all request listeners before returning. */
+	public PartyWarpManager(Main plugin, Consumer<Event> eventBus) {
+		this.plugin = java.util.Objects.requireNonNull(plugin, "plugin");
+		this.eventBus = java.util.Objects.requireNonNull(eventBus, "eventBus");
+	}
 
 	public synchronized boolean confirmOrPrompt(ProxiedPlayer leader, PartyUtils party, MessageService messages) {
 		UUID leaderId = leader.getUniqueId();
-		if (!plugin.getBoolean("Plugin.Party-Warp.Enable-Confirmation")) {
+		String destination = leader.getServer().getInfo().getName();
+		if (isExternallyManaged(destination) || !plugin.getBoolean("Plugin.Party-Warp.Enable-Confirmation")) {
 			confirmations.remove(leaderId);
 			return true;
 		}
@@ -39,13 +54,12 @@ public class PartyWarpManager {
 			confirmations.remove(leaderId);
 			return true;
 		}
-		String destination = leader.getServer().getInfo().getName();
 		Confirmation current = confirmations.get(leaderId);
 		if (current != null && current.expiresAt >= System.currentTimeMillis()
 				&& current.destination.equalsIgnoreCase(destination) && current.gameMembers.equals(gameMembers)
 				&& confirmations.remove(leaderId, current)) return true;
 
-		int timeoutTicks = plugin.getConfigManager().getConfig().getInt("Plugin.Party-Warp.Confirm-Timeout-Ticks", 200);
+		int timeoutTicks = plugin.getInt("Plugin.Party-Warp.Confirm-Timeout-Ticks", 200);
 		confirmations.put(leaderId, new Confirmation(destination, gameMembers,
 				System.currentTimeMillis() + TickDuration.toMillis(timeoutTicks)));
 		Set<String> servers = new HashSet<>();
@@ -57,26 +71,77 @@ public class PartyWarpManager {
 		return false;
 	}
 
-	public synchronized void startWarp(ProxiedPlayer leader, PartyUtils party, boolean manual) {
-		if (closed || leader == null || leader.getServer() == null || leader.getServer().getInfo() == null) return;
+	public void startWarp(ProxiedPlayer leader, PartyUtils party, boolean manual) {
+		if (closed || !plugin.getBoolean("Plugin.Enable-Party-Warp") || leader == null || party == null
+				|| leader.getServer() == null || leader.getServer().getInfo() == null) return;
 		UUID leaderId = leader.getUniqueId();
 		String destination = leader.getServer().getInfo().getName();
-		if (destination == null || plugin.isPartyWarpBlocked(destination)) return;
-		cancelFor(leaderId);
-		long generation = nextGeneration.incrementAndGet();
-		generations.put(leaderId, generation);
-		Set<String> scheduled = ConcurrentHashMap.newKeySet();
-		tasks.put(leaderId, scheduled);
-		long initial = TickDuration.toMillis(plugin.getConfigManager().getConfig().getInt("Plugin.Party-Warp.Initial-Delay-Ticks", 10));
-		long interval = TickDuration.toMillis(plugin.getConfigManager().getConfig().getInt("Plugin.Party-Warp.Member-Interval-Ticks", 2));
-		int index = 0;
+		if (destination == null || destination.trim().isEmpty() || plugin.isPartyWarpBlocked(destination)) return;
 		List<UUID> plannedMembers = new ArrayList<>();
 		for (String member : new ArrayList<>(party.getParties())) {
-			UUID memberId;
-			try { memberId = UUID.fromString(member); } catch (IllegalArgumentException e) { continue; }
-			if (memberId.equals(leaderId)) continue;
-			plannedMembers.add(memberId);
-			String key = "warp:" + leaderId + ":" + memberId;
+			if (member == null) continue;
+			try {
+				UUID memberId = UUID.fromString(member);
+				if (!memberId.equals(leaderId)) plannedMembers.add(memberId);
+			} catch (IllegalArgumentException ignored) { }
+		}
+		final long generation;
+		final PartyWarpRequestEvent request;
+		synchronized (this) {
+			if (closed) return;
+			UUID previousWarpId = requestIds.get(leaderId);
+			cancelFor(leaderId);
+			if (plannedMembers.isEmpty()) return;
+			generation = nextGeneration.incrementAndGet();
+			request = new PartyWarpRequestEvent(UUID.randomUUID(), leaderId, leader.getName(), destination,
+					manual ? PartyWarpEvent.Trigger.PARTY_COMMAND : PartyWarpEvent.Trigger.LEADER_SERVER_SWITCH,
+					plannedMembers, previousWarpId);
+			generations.put(leaderId, generation);
+			requestIds.put(leaderId, request.getWarpId());
+		}
+		try {
+			eventBus.accept(request);
+		} catch (RuntimeException error) {
+			synchronized (this) { clearIfCurrent(leaderId, generation, request.getWarpId()); }
+			plugin.getLogger().log(Level.WARNING, "Could not dispatch party warp request: " + request.getWarpId(), error);
+			return;
+		}
+		synchronized (this) {
+			if (!isCurrentGeneration(leaderId, generation, request.getWarpId())) return;
+			if (request.isCancelled()) {
+				// External work has no default tasks, but still needs a revocable identity.
+				generations.remove(leaderId, generation);
+				return;
+			}
+			if (isExternallyManaged(destination)) {
+				clearIfCurrent(leaderId, generation, request.getWarpId());
+				plugin.getLogger().warning("No external handler claimed party warp " + request.getWarpId() + " to " + destination);
+				plugin.infoFramed(leader, plugin.getMessageService().getString("Warp.External-Unavailable"),
+						MessageFrame.MessageId.PARTY_WARP_EXTERNAL_UNAVAILABLE);
+				return;
+			}
+			if (!plugin.getBoolean("Plugin.Enable-Party-Warp") || plugin.isPartyWarpBlocked(destination)
+					|| leader.getServer() == null || leader.getServer().getInfo() == null
+					|| !destination.equalsIgnoreCase(leader.getServer().getInfo().getName())) {
+				clearIfCurrent(leaderId, generation, request.getWarpId());
+				return;
+			}
+			scheduleDefaultWarp(leader, request, generation, manual);
+		}
+	}
+
+	/** Called only while holding the manager lock, after arbitration. */
+	private void scheduleDefaultWarp(ProxiedPlayer leader, PartyWarpRequestEvent request, long generation, boolean manual) {
+		UUID leaderId = request.getLeaderUuid();
+		UUID warpId = request.getWarpId();
+		String destination = request.getTargetServer();
+		Set<String> scheduled = ConcurrentHashMap.newKeySet();
+		tasks.put(leaderId, scheduled);
+		long initial = TickDuration.toMillis(plugin.getInt("Plugin.Party-Warp.Initial-Delay-Ticks", 10));
+		long interval = TickDuration.toMillis(plugin.getInt("Plugin.Party-Warp.Member-Interval-Ticks", 2));
+		int index = 0;
+		for (UUID memberId : request.getMemberUuids()) {
+			String key = "warp:" + leaderId + ":" + warpId + ":" + memberId;
 			scheduled.add(key);
 			long delay = initial + interval * index++;
 			try {
@@ -89,30 +154,52 @@ public class PartyWarpManager {
 							plugin.getLogger().warning("Party warp failed for " + memberId + ": " + e.getMessage());
 						} finally {
 							if (scheduled.isEmpty() && tasks.remove(leaderId, scheduled))
-								generations.remove(leaderId, generation);
+								clearIfCurrent(leaderId, generation, warpId);
 						}
 					}
 				}, delay, TimeUnit.MILLISECONDS);
 			} catch (RuntimeException e) {
-				cancelFor(leaderId);
+				clearIfCurrent(leaderId, generation, warpId);
 				plugin.getLogger().warning("Could not schedule party warp: " + e.getMessage());
 				return;
 			}
 		}
-		if (scheduled.isEmpty() && tasks.remove(leaderId, scheduled)) generations.remove(leaderId, generation);
-		if (!plannedMembers.isEmpty() && generations.containsKey(leaderId)) {
-			PartyWarpEvent event = new PartyWarpEvent(UUID.randomUUID(), leaderId, leader.getName(), destination,
-					manual ? PartyWarpEvent.Trigger.PARTY_COMMAND : PartyWarpEvent.Trigger.LEADER_SERVER_SWITCH,
-					plannedMembers);
+		if (isCurrentGeneration(leaderId, generation, warpId)) {
+			PartyWarpEvent event = new PartyWarpEvent(warpId, leaderId, request.getLeaderName(), destination,
+					request.getTrigger(), request.getMemberUuids());
 			try {
 				ThreadPool.runAsync(() -> {
 					if (!closed && Long.valueOf(generation).equals(generations.get(leaderId)))
-						plugin.getProxy().getPluginManager().callEvent(event);
+						eventBus.accept(event);
 				});
 			} catch (java.util.concurrent.RejectedExecutionException e) {
 				plugin.getLogger().warning("Party warp event queue is full: " + event.getWarpId());
 			}
+			if (manual) plugin.infoFramed(leader, plugin.getMessageService().format("Warp.Summon", "displayName",
+					plugin.getFriendManager().getPlayer(leader).getDisplayName()), MessageFrame.MessageId.WARP_SUMMON);
 		}
+	}
+
+	/** Identity only: external handlers must also validate players, party and destination. */
+	public synchronized boolean isCurrentRequest(UUID leaderId, UUID warpId) {
+		return !closed && leaderId != null && warpId != null && warpId.equals(requestIds.get(leaderId));
+	}
+
+	private boolean isCurrentGeneration(UUID leaderId, long generation, UUID warpId) {
+		return !closed && Long.valueOf(generation).equals(generations.get(leaderId))
+				&& warpId.equals(requestIds.get(leaderId));
+	}
+
+	private void clearIfCurrent(UUID leaderId, long generation, UUID warpId) {
+		if (isCurrentGeneration(leaderId, generation, warpId)) cancelFor(leaderId);
+	}
+
+	private boolean isExternallyManaged(String destination) {
+		if (destination == null) return false;
+		for (String server : plugin.getStringList("Plugin.Party-Warp.External-Managed-Servers")) {
+			if (server != null && destination.equalsIgnoreCase(server.trim())) return true;
+		}
+		return false;
 	}
 
 	private void connectIfCurrent(UUID leaderId, UUID memberId, String destination, long generation, boolean manual) {
@@ -158,14 +245,19 @@ public class PartyWarpManager {
 	}
 
 	public synchronized void cancelFor(UUID leaderId) {
+		if (leaderId == null) return;
 		confirmations.remove(leaderId);
 		generations.remove(leaderId);
+		requestIds.remove(leaderId);
 		Set<String> scheduled = tasks.remove(leaderId);
 		if (scheduled != null) for (String key : scheduled) plugin.cancelExpiry(key);
 	}
 
 	public synchronized void cancelAll() {
-		for (UUID leader : new HashSet<>(tasks.keySet())) cancelFor(leader);
+		Set<UUID> leaders = new HashSet<>(generations.keySet());
+		leaders.addAll(requestIds.keySet());
+		leaders.addAll(tasks.keySet());
+		for (UUID leader : leaders) cancelFor(leader);
 		confirmations.clear();
 	}
 

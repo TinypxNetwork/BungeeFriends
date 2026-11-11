@@ -21,6 +21,17 @@ import net.simplyrin.bungeefriends.tools.Config;
 public class ConfigManagerFeatureTest {
 
 	@Test
+	public void externalWarpTargetsDefaultToEmptyAndConfiguredTargetsSurviveDefaulting() {
+		Configuration old = new Configuration();
+		ConfigManager.applyFeatureDefaults(old);
+		assertTrue(old.contains("Plugin.Party-Warp.External-Managed-Servers"));
+		assertTrue(old.getStringList("Plugin.Party-Warp.External-Managed-Servers").isEmpty());
+		old.set("Plugin.Party-Warp.External-Managed-Servers", java.util.Arrays.asList("bw1", " BW2 "));
+		ConfigManager.applyFeatureDefaults(old);
+		assertEquals(java.util.Arrays.asList("bw1", " BW2 "), old.getStringList("Plugin.Party-Warp.External-Managed-Servers"));
+	}
+
+	@Test
 	public void newMainConfigUsesMysqlDefaultsAndLeavesLegacyFileUntouched() throws Exception {
 		Path folder = Files.createTempDirectory("bungeefriends-mysql-config-");
 		Path main = folder.resolve("config.yml");

@@ -48,6 +48,7 @@ Plugin:
     Offline-Prefix-Cache-Ticks: 36000
     Offline-Prefix-Load-Timeout-Ticks: 40
   Party-Warp:
+    # Confirmation below applies to ordinary targets. External handlers own managed-target confirmation.
     Enable-Confirmation: false
     Confirm-Timeout-Ticks: 200
     Game-Servers: []
@@ -56,3 +57,7 @@ Plugin:
     Lobby-Server-Name-Contains: lobby
     Enable-Server-Blocklist: true
     Server-Blocklist: []
+    # Real backend names, trimmed and matched ignoring case. No wildcards.
+    # Remove managed targets from Server-Blocklist; a blocked target never emits a request.
+    # Managed targets require an external request listener to cancel and take over; otherwise warp is refused.
+    External-Managed-Servers: []

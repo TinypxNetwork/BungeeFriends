@@ -40,6 +40,7 @@ subject to the explicit bundled values listed above.
 | `Promote.*`, `Demote.*`, `Transfer.*` | `/p promote`, `/p demote`, `/p transfer` | `PARTY_PROMOTED`, `PARTY_PROMOTE_USAGE`, `PARTY_DEMOTED`, `PARTY_DEMOTE_USAGE`, `PARTY_TRANSFERRED`, `PARTY_TRANSFER_USAGE` / P or C |
 | `Hijack.*` | `/p hijack` | matching `PARTY_HIJACK_*` / P or C |
 | `Warp.*` | `/p warp`, warp manager | `PARTY_WARP_*` / C and `WARP_*` / W |
+| `Warp.External-Unavailable` | unclaimed managed target, warp manager | `PARTY_WARP_EXTERNAL_UNAVAILABLE` / C |
 | `Accept-Party.*` | `/p accept` | `PARTY_ACCEPTED`, `PARTY_JOINED`, `PARTY_ACCEPT_USAGE` / P or C |
 | `Help-Party-Setting.*`, `Party-Setting.Usage`, `Party-AllInvite.*`, `Party-Mute.*`, `Party-Private.*` | `/p setting`, `/p invite` | `PARTY_SETTING_HELP`, `PARTY_SETTING_USAGE`, `PARTY_SETTING_*`, `PARTY_ALL_INVITE_NO_PERMISSION`, `PARTY_PRIVATE_NO_PERMISSION` / C or P |
 | `Toggle-Party.*`, `Disband.*`, `KickOffline.*`, `Chat.*` errors | remaining `/p` results | `PARTY_TOGGLE_*`, `PARTY_DISBANDED`, `PARTY_KICKOFFLINE_ALL_ONLINE`, `CHAT_NEED_PARTY`, `PARTY_CHAT_USAGE` / C or P |

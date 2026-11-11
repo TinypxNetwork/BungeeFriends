@@ -32,7 +32,7 @@ public class MessageResourcesTest {
 			for (String key : Arrays.asList("Block.Self", "Block.List-Format", "Block.RemoveAll-Done",
 					"Status-Command.Usage", "Status-Command.Disabled", "Status.ChatBar.Busy",
 					"Status.ActionBar.AppearOffline", "Warp.Blocked", "Warp.No-Server",
-					"Warp.Confirm",
+					"Warp.Confirm", "Warp.External-Unavailable",
 					"Requests.Entry", "Note.Usage", "Note.Description.Usage", "Note.Description.TooLong",
 					"Prefix.TooLong", "Prefix.MustBeFriends", "Prefix.Unset", "Prefix.Cleared",
 					"Console-Prefix.Usage", "Console-Prefix.To", "Help.Prefix", "Help.Console-Prefix",

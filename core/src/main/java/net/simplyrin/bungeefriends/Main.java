@@ -18,8 +18,10 @@ import net.luckperms.api.LuckPermsProvider;
 import net.md_5.bungee.api.ChatColor;
 import net.md_5.bungee.api.chat.TextComponent;
 import net.md_5.bungee.api.connection.ProxiedPlayer;
+import net.md_5.bungee.api.ProxyServer;
 import net.md_5.bungee.config.Configuration;
 import net.md_5.bungee.api.plugin.Plugin;
+import net.md_5.bungee.api.plugin.PluginDescription;
 import net.md_5.bungee.api.scheduler.ScheduledTask;
 import net.simplyrin.bungeefriends.commands.ChatCommand;
 import net.simplyrin.bungeefriends.commands.BlockCommand;
@@ -105,6 +107,10 @@ public class Main extends Plugin {
 
 	private LuckPerms luckPermsApi;
 
+	public Main() { super(); }
+
+	/** Supports test hosts outside the runtime plugin classloader. */
+	protected Main(ProxyServer proxy, PluginDescription description) { super(proxy, description); }
 
 	@Override
 	public void onEnable() {
@@ -655,6 +661,10 @@ public class Main extends Plugin {
 			return this.getPlayerManager().getConfig().getStringList(key);
 		}
 		return this.getConfigManager().getConfig().getStringList(key);
+	}
+
+	public int getInt(String key, int fallback) {
+		return this.getConfigManager().getConfig().getInt(key, fallback);
 	}
 
 	public boolean getBoolean(String key) {

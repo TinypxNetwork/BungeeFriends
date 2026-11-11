@@ -282,6 +282,122 @@ The proxy-side in-process facade may complete with the underlying domain
 exception rather than `ApiException`; callers should handle the future
 exceptionally instead of matching only one exception class.
 
+## PartyWarpRequestEvent
+
+The core plugin exposes a proxy-local hook **before** scheduling any default
+member connections:
+
+```java
+net.simplyrin.bungeefriends.api.event.PartyWarpRequestEvent
+```
+
+This final Bungee `Event` implements `Cancellable`. It is dispatched
+synchronously on the calling thread, outside the warp manager lock. It does
+not imply a fixed proxy or Bukkit main thread. Listeners must return promptly:
+cancel first, then enqueue authentication, queueing, saving or instance admission
+as asynchronous work. Do not wait for database, network or Bukkit operations
+inside a listener.
+
+Both constructors are public:
+
+```java
+PartyWarpRequestEvent(UUID warpId, UUID leaderUuid, String leaderName,
+    String targetServer, PartyWarpEvent.Trigger trigger, List<UUID> memberUuids)
+PartyWarpRequestEvent(UUID warpId, UUID leaderUuid, String leaderName,
+    String targetServer, PartyWarpEvent.Trigger trigger, List<UUID> memberUuids,
+    UUID previousWarpId)
+```
+
+The shorter constructor uses a null predecessor. Accessors are `getWarpId()`,
+`getPreviousWarpId()`, `getLeaderUuid()`, `getLeaderName()`, `getTargetServer()`,
+`getTrigger()` and `getMemberUuids()`, plus `isCancelled()` / `setCancelled(boolean)`.
+Requests start uncancelled. Required fields reject null; targets must not be blank;
+a null leader name becomes an empty string. The member snapshot is copied and
+unmodifiable. Manager-generated snapshots omit the leader and invalid UUIDs.
+The target is the real backend name, not an arena or instance identifier.
+
+Cancelling means **external takeover**, not successful admission. The core then
+creates no default member tasks, emits no scheduled `PartyWarpEvent`, and sends
+no leader summon feedback. The handler owns subsequent processing, confirmation,
+failure messages and resource cleanup. Ordinary uncancelled targets retain their
+existing delays and execution-time eligibility checks. The leader's manual
+summon message is sent only after default scheduling succeeds.
+
+### Request identity and external confirmation
+
+```java
+boolean current = core.getPartyWarpManager().isCurrentRequest(leaderUuid, warpId);
+```
+
+Use the identity check before asynchronous side effects. A cancelled request
+keeps its identity until replaced, explicitly revoked with `cancelFor`, or
+cleared by disband, leader disconnect, configuration reload, party disable or
+plugin shutdown. `cancelAll()` also clears taken-over requests without default
+tasks. Ordinary requests are cleared when their default tasks finish. Null
+arguments or a closed manager return false.
+
+Identity checks do not reserve execution or validate membership, current
+leadership, original player sessions, backend/instance eligibility, or timeouts.
+Handlers must recheck these conditions themselves, including after asynchronous
+waits. There is no automatic external-request timeout or completion callback.
+
+`previousWarpId` identifies the still-live request replaced by this request.
+A second manual confirmation must match that predecessor to the handler's
+captured operation; approve the original capture instead of recapturing the
+members' later game locations. Revocation or disband/rebuild breaks the chain,
+even with the same leader and members. A newer request always invalidates its
+predecessor; never execute an older operation merely because its ID was captured.
+The core does not implement a ten-second external confirmation policy.
+
+### Externally managed backends
+
+```yaml
+Plugin:
+  Enable-Bungee-Parties: true
+  Enable-Party-Warp: true
+  Party-Warp:
+    Enable-Server-Blocklist: true
+    Server-Blocklist: [auth, login]
+    External-Managed-Servers: [bw1, bw2]
+```
+
+`External-Managed-Servers` defaults to an empty list, including when an older
+configuration is loaded. Entries are trimmed and matched against real backend
+names ignoring case, without wildcards. The blocklist has priority: blocked
+targets never emit requests, so remove managed backends from that blocklist.
+
+An uncancelled request to a managed backend is refused without default member
+tasks or a scheduled notification. The leader receives
+`Warp.External-Unavailable` and the proxy logs a warning. A missing handler
+therefore cannot silently fall back to backend-level connections. Manual
+requests to managed backends bypass the core's server-name confirmation and
+clear its previous prompt; the external handler captures the source and owns
+confirmation. Ordinary `Enable-Confirmation`, `Confirm-Timeout-Ticks` and
+`Game-Servers` behavior remains in place. Automatic following retains
+`Lobby-Server-Name-Contains` and blocklist filtering.
+
+### Failure and compatibility boundaries
+
+The manager revokes the matching request and stops if the event-dispatch call
+itself throws a runtime exception. Native Bungee event dispatch logs and
+swallows individual listener exceptions before continuing other listeners;
+the manager cannot treat every listener failure as an observable dispatch
+failure. Handlers should cancel before starting work and handle their own
+failures. Managed targets are still refused if no listener cancels them.
+
+This capability is introduced by the Party Warp request extension within the
+`3.0.0` pre-release line. The version string alone cannot distinguish older
+builds. External integrations must declare a dependency on the core plugin and
+detect `PartyWarpRequestEvent` and
+`PartyWarpManager.isCurrentRequest(UUID, UUID)` before loading their integration
+listener. Compile against a core JAR containing this extension and record the
+build/commit used by the deployment.
+
+The hook lives only in the proxy core. No cancellable request crosses the wire;
+the Bungee API, Spigot API, contract and protocol modules retain their existing
+interfaces. Precise arena admission, database reservations, game saving and
+same-backend instance movement belong to external integrations.
+
 ## PartyWarpEvent
 
 The scheduled warp notification is available on both endpoints:
@@ -306,6 +422,9 @@ getMemberUuids();
 The event means that a warp was scheduled and a member snapshot was emitted;
 it is not confirmation that every member changed server or completed a
 teleport. The member list is immutable.
+
+For default warps, its `warpId` matches the preceding `PartyWarpRequestEvent`.
+Taken-over, refused and invalidated requests do not emit this notification.
 
 ## Wire protocol and security boundary
 

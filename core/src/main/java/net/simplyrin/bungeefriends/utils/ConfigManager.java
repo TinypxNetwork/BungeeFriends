@@ -142,6 +142,7 @@ public class ConfigManager {
 		defaultValue(config, "Plugin.Party-Warp.Member-Interval-Ticks", 2);
 		defaultValue(config, "Plugin.Party-Warp.Game-Servers", new ArrayList<String>());
 		defaultValue(config, "Plugin.Party-Warp.Server-Blocklist", new ArrayList<String>());
+		defaultValue(config, "Plugin.Party-Warp.External-Managed-Servers", new ArrayList<String>());
 		defaultValue(config, "Plugin.Party-Warp.Lobby-Server-Name-Contains", "lobby");
 		List<String> invalid = new ArrayList<>();
 		validInt(config, "Plugin.Party.Disband-Delay-Ticks", 6000, 0, invalid);

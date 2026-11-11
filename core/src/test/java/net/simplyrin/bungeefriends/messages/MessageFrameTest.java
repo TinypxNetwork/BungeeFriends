@@ -58,6 +58,7 @@ public class MessageFrameTest {
 		assertEquals(MessageFrame.Category.PARTY_NOTIFICATIONS, MessageFrame.MessageId.PARTY_MUTE_DENIED.getCategory());
 		assertEquals(MessageFrame.Category.LISTS, MessageFrame.MessageId.FRIEND_LIST_EMPTY.getCategory());
 		assertEquals(MessageFrame.Category.WARP_NOTIFICATIONS, MessageFrame.MessageId.WARP_CONFIRM.getCategory());
+		assertEquals(MessageFrame.Category.COMMAND_RESULTS, MessageFrame.MessageId.PARTY_WARP_EXTERNAL_UNAVAILABLE.getCategory());
 	}
 
 	@Test

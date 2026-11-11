@@ -295,6 +295,7 @@ Warp:
   Disabled: "&c组队传送已关闭。"
   No-Server: "&c当前服务器不可用。"
   Blocked: "&c此服务器不允许组队传送。"
+  External-Unavailable: "&c组队召集暂不可用，请稍后重试。"
   Summon: "&e队长 %displayName% &e传送你到他所在的服务器."
   Sending: "&a正在将你传送至 %server%&a。"
 Accept-Party:
